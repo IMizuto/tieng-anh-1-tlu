@@ -602,13 +602,13 @@
       syncWc();
     }
 
-        if (saveBtn) {
-          saveBtn.addEventListener('click', function () {
-            state.store.drafts[draftKey] = ta.value;
-            saveStore(state.store);
-            window.TA1App.toast('Đã lưu nháp bài viết (' + countWords(ta.value) + ' từ)', { type: 'ok' });
-          });
-        }
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        state.store.drafts[draftKey] = ta.value;
+        saveStore(state.store);
+        window.TA1App.toast('Đã lưu nháp bài viết (' + countWords(ta.value) + ' từ)', { type: 'ok' });
+      });
+    }
 
     if (window.TA1AiGrader && ta) {
       window.TA1AiGrader.bindPanel(box, {
