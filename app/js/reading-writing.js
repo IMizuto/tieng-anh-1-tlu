@@ -377,6 +377,37 @@
     }).join('') + '</ol>';
   }
 
+  function renderReadingOutlineHtml(subTab) {
+    var esc = window.TA1App.escapeHtml;
+    var outlines = getData().readingOutlines || {};
+    var o = outlines[subTab];
+    if (!o || !Array.isArray(o.steps) || !o.steps.length) return '';
+    var stepsHtml = o.steps.map(function (st) {
+      return (
+        '<li class="rw-outline-step">' +
+        '<strong>' + esc(st.num) + '. ' + esc(st.label) + ':</strong> ' +
+        '<span>' + esc(st.detail) + '</span>' +
+        '</li>'
+      );
+    }).join('');
+    return (
+      '<section class="template-box rw-outline-box" aria-label="' + esc(o.title) + '">' +
+      '<div class="ux u044" data-u044>' +
+      '<div class="u044-it">' +
+      '<button class="u044-q" type="button" aria-expanded="false">' +
+      '<span class="u044-n">DY</span>' +
+      '<span class="u044-t">' + esc(o.title) + '</span>' +
+      '<span class="u044-pm" aria-hidden="true"></span>' +
+      '</button>' +
+      '<div class="u044-body" role="region"><div><div class="u044-a">' +
+      '<ol class="rw-outline-list">' + stepsHtml + '</ol>' +
+      '<p class="part-note"><strong>Tránh bẫy:</strong> ' + esc(o.pitfallVi) + '</p>' +
+      '<p class="u044-sample"><strong>Rà nhanh:</strong> ' + esc(o.checklistVi) + '</p>' +
+      '</div></div></div>' +
+      '</div></div></section>'
+    );
+  }
+
   function renderTransformTemplatesHtml() {
     var esc = window.TA1App.escapeHtml;
     var list = getData().transformTemplates || [];
@@ -435,12 +466,35 @@
       );
     }).join('');
 
+    var outlineItemHtml = Array.isArray(writing.outline) && writing.outline.length
+      ? (
+        '<div class="u044-it open">' +
+        '<button class="u044-q" type="button" aria-expanded="true">' +
+        '<span class="u044-n">00</span><span class="u044-t">Dàn ý 4 bước &amp; phân bổ 35–45 từ</span><span class="u044-pm" aria-hidden="true"></span>' +
+        '</button>' +
+        '<div class="u044-body" role="region"><div><div class="u044-a">' +
+        '<ol class="rw-outline-list">' + writing.outline.map(function (st) {
+          return (
+            '<li class="rw-outline-step">' +
+            '<div class="rw-outline-meta"><strong>' + esc(st.step) + '</strong>' +
+            '<span class="tag">' + esc(st.words) + '</span>' +
+            '<span class="score-pill">' + esc(st.tense) + '</span></div>' +
+            '<span>' + esc(st.guideVi) + '</span>' +
+            '</li>'
+          );
+        }).join('') + '</ol>' +
+        '</div></div></div>' +
+        '</div>'
+      )
+      : '';
+
     var sampleAcc = includeTemplates
       ? (
-        '<section class="template-box" aria-label="Bài mẫu và cụm từ Writing">' +
+        '<section class="template-box" aria-label="Dàn ý, cụm gợi ý và bài mẫu Writing">' +
         '<div class="template-box-head"><span class="template-kicker">Mẫu để trả lời · ' + esc(writing.kind) + ' 35–45 từ</span></div>' +
-        '<h3>Cụm gợi ý &amp; bài viết mẫu hoàn chỉnh</h3>' +
+        '<h3>Dàn ý 4 bước, cụm gợi ý &amp; bài viết mẫu hoàn chỉnh</h3>' +
         '<div class="ux u044" data-u044>' +
+        outlineItemHtml +
         '<div class="u044-it">' +
         '<button class="u044-q" type="button" aria-expanded="false">' +
         '<span class="u044-n">01</span><span class="u044-t">Cụm từ gợi ý Anh–Việt</span><span class="u044-pm" aria-hidden="true"></span>' +
@@ -649,7 +703,8 @@
         '<div class="runner-actions">' +
         '<div class="ux u002" data-state="idle" data-u002><div class="u002-mag"><button id="rw-grade-btn" class="u002-btn" type="button"><span class="u002-fill" aria-hidden="true"></span><span class="u002-txt"><span>Chấm Part 1 (5 câu)</span><span aria-hidden="true">Đã chấm xong</span></span><span class="u002-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button></div></div>' +
         '<button id="rw-reset-btn" type="button" class="btn-secondary">Làm lại</button>' +
-        '</div>';
+        '</div>' +
+        renderReadingOutlineHtml('notices');
     } else if (state.rwSubTab === 'article') {
       bodyHtml = renderArticle058Html(exam.partB.article, 'rw-article-058') +
         '<h3 class="rw-sub-title">Câu hỏi đọc hiểu (5 câu)</h3>' +
@@ -657,7 +712,8 @@
         '<div class="runner-actions">' +
         '<div class="ux u002" data-state="idle" data-u002><div class="u002-mag"><button id="rw-grade-btn" class="u002-btn" type="button"><span class="u002-fill" aria-hidden="true"></span><span class="u002-txt"><span>Chấm Part 4 (5 câu)</span><span aria-hidden="true">Đã chấm xong</span></span><span class="u002-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button></div></div>' +
         '<button id="rw-reset-btn" type="button" class="btn-secondary">Làm lại</button>' +
-        '</div>';
+        '</div>' +
+        renderReadingOutlineHtml('article');
     } else if (state.rwSubTab === 'cloze') {
       bodyHtml =
         '<div class="rw-cloze-box">' +
@@ -668,7 +724,8 @@
         '<div class="runner-actions">' +
         '<div class="ux u002" data-state="idle" data-u002><div class="u002-mag"><button id="rw-grade-btn" class="u002-btn" type="button"><span class="u002-fill" aria-hidden="true"></span><span class="u002-txt"><span>Chấm Part 5 (5 câu)</span><span aria-hidden="true">Đã chấm xong</span></span><span class="u002-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button></div></div>' +
         '<button id="rw-reset-btn" type="button" class="btn-secondary">Làm lại</button>' +
-        '</div>';
+        '</div>' +
+        renderReadingOutlineHtml('cloze');
     } else {
       bodyHtml =
         '<h2 class="vg-block-title" style="margin-bottom:8px">C1. Sentence Transformation (5 câu)</h2>' +
@@ -686,7 +743,7 @@
       '<div class="section-heading">' +
       '<span class="eyebrow">Cuối kỳ · PET Reading &amp; Writing</span>' +
       '<h1 class="section-title">Reading &amp; Writing</h1>' +
-      '<p class="section-deck">Luyện lẻ từng phần Reading (Part 1, Part 4 có thanh tiến độ đọc, Part 5), Sentence Transformation và Writing 35–45 từ kèm khung mẫu &amp; checklist tự chấm.</p>' +
+      '<p class="section-deck">6 bộ đề cuối kỳ hoàn chỉnh: luyện lẻ Reading (Part 1, Part 4 có thanh tiến độ đọc, Part 5), Sentence Transformation và Writing 35–45 từ kèm dàn ý 4 bước &amp; checklist tự chấm.</p>' +
       '</div>' +
       '<div class="filter-row" role="group" aria-label="Chọn bộ đề Reading & Writing">' + examButtons + '</div>' +
       '<div class="part-tabs" role="tablist" aria-label="Chọn phần luyện">' +
@@ -858,9 +915,35 @@
     var draftKey = 'mock_' + exam.id;
     var graded = Boolean(state.mockResult);
 
-    var examButtons = (data.exams || []).map(function (ex) {
-      return '<button type="button" class="filter-btn" data-mock-exam="' + esc(ex.id) + '" aria-pressed="' + (ex.id === exam.id) + '">' + esc(ex.code) + ' · ' + esc(ex.subtitle) + '</button>';
+    var examButtons = (data.exams || []).map(function (ex, idx) {
+      return '<button type="button" class="filter-btn" data-mock-exam="' + esc(ex.id) + '" aria-pressed="' + (ex.id === exam.id) + '">' + esc(ex.code) + ' · Đề ' + (idx + 1) + '</button>';
     }).join('');
+
+    var timePlan = data.mockTimePlan || [];
+    var timePlanHtml = timePlan.length
+      ? (
+        '<section class="template-box rw-outline-box" aria-label="Dàn ý phân bổ 50–55 phút làm trọn đề">' +
+        '<div class="ux u044" data-u044>' +
+        '<div class="u044-it">' +
+        '<button class="u044-q" type="button" aria-expanded="false">' +
+        '<span class="u044-n">55p</span>' +
+        '<span class="u044-t">Dàn ý phân bổ thời gian làm trọn đề A–B–C (50–55 phút)</span>' +
+        '<span class="u044-pm" aria-hidden="true"></span>' +
+        '</button>' +
+        '<div class="u044-body" role="region"><div><div class="u044-a">' +
+        '<ol class="rw-outline-list">' + timePlan.map(function (st) {
+          return (
+            '<li class="rw-outline-step">' +
+            '<div class="rw-outline-meta"><strong>' + esc(st.stage) + ' — ' + esc(st.focus) + '</strong>' +
+            '<span class="tag">' + esc(st.time) + '</span></div>' +
+            '<span>' + esc(st.guideVi) + '</span>' +
+            '</li>'
+          );
+        }).join('') + '</ol>' +
+        '</div></div></div>' +
+        '</div></div></section>'
+      )
+      : '';
 
     var summaryHtml = '';
     if (state.mockResult) {
@@ -924,6 +1007,7 @@
       '<p class="section-deck">Phòng thi mô phỏng trọn vẹn cấu trúc A–B–C của học phần ENGL112, tự chấm điểm 35 câu khách quan &amp; kiểm tra độ dài Writing.</p>' +
       '</div>' +
       '<div class="filter-row" role="group" aria-label="Chọn đề thi thử">' + examButtons + '</div>' +
+      '<p class="mock-exam-desc"><strong>' + esc(exam.title) + '</strong> — ' + esc(exam.subtitle) + '</p>' +
       '<div class="spk-timer-box mock-timer-box">' +
       '<div>' +
       '<div class="spk-section-label" style="margin-bottom:2px">Đồng hồ phòng thi</div>' +
@@ -937,6 +1021,7 @@
       '<button type="button" class="spk-mini-btn" data-mock-min="55" aria-pressed="' + (state.mockMinutes === 55) + '">55p</button>' +
       '</div>' +
       '</div>' +
+      timePlanHtml +
       summaryHtml +
       '<div class="part-tabs" role="tablist" aria-label="Các phần đề thi thử">' +
       '<button type="button" class="part-tab" role="tab" data-mock-part="partA" aria-selected="' + (state.mockPart === 'partA') + '">Phần A · 15 MCQ</button>' +

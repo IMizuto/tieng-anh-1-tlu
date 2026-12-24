@@ -2509,3 +2509,41 @@ body.has-audio-dock .app-main {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Skill Outlines & Mock Exam Selector (W2-3) ===== */
+.rw-outline-box {
+  margin-top: 20px;
+}
+
+.rw-outline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-outline-step {
+  padding: 9px 0;
+  border-bottom: 1px dotted var(--border-hairline);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 76ch;
+}
+
+.rw-outline-step:last-child {
+  border-bottom: 0;
+}
+
+.rw-outline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 3px;
+}
+
+.mock-exam-desc {
+  margin: -6px 0 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
