@@ -1,0 +1,27 @@
+# Tài liệu gốc & thư mục media học tập (không đưa lên Git)
+/compact pfs class audio cd/
+/Compact workbook CD/
+/Listening File - Supplementary Materials/
+/ÔN TẬP THI/
+/ĐÁP ÁN TÀI LIỆU BỔ TRỢ/
+
+# Tệp nén, media và tài liệu bản quyền / nặng
+*.zip
+*.rar
+*.mp3
+*.mp4
+*.pdf
+*.doc
+*.docx
+
+# Dữ liệu trích xuất cục bộ, tệp tạm & biến môi trường
+/app/assets/extracted/
+/scratch/
+.env
+.env.*
+*.log
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store

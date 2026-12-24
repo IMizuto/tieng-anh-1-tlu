@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TA1 Exam Prep — Khung khởi tạo (Bước 1)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.6;
+      color: #1f2937;
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+    .sub { color: #6b7280; margin-top: 0; font-size: 0.95rem; }
+    ul { padding-left: 1.25rem; }
+    li { margin-bottom: 0.5rem; }
+    code {
+      background: #f3f4f6;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .ok { color: #047857; font-weight: 600; }
+    .warn { color: #b45309; font-weight: 600; }
+    .err { color: #b91c1c; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>TA1 Exam Prep (ENGL112) — Khung khởi tạo Bước 1</h1>
+  <p class="sub">Chưa áp dụng phong cách giao diện. Bước 2 sẽ chọn giao diện Tầng 1 &amp; Tầng 2 qua <code>style-picker</code> và chốt bản đặc tả.</p>
+
+  <ul>
+    <li>Lưu trữ cục bộ (<code>localStorage</code>): <span id="ls-status">Đang kiểm tra…</span></li>
+    <li>Stream audio gốc (KET 5 — Test 1 Part 1): <span id="audio-status">Đang kiểm tra…</span></li>
+  </ul>
+
+  <script>
+    (function () {
+      const lsEl = document.getElementById('ls-status');
+      const audioEl = document.getElementById('audio-status');
+
+      try {
+        const key = '__ta1_init_check__';
+        localStorage.setItem(key, 'ok');
+        const ok = localStorage.getItem(key) === 'ok';
+        localStorage.removeItem(key);
+        lsEl.textContent = ok ? 'Sẵn sàng (OK)' : 'Không khả dụng';
+        lsEl.className = ok ? 'ok' : 'err';
+      } catch (err) {
+        lsEl.textContent = 'Không khả dụng (' + err.message + ')';
+        lsEl.className = 'err';
+      }
+
+      if (location.protocol === 'file:') {
+        audioEl.textContent = 'Đang mở bằng file:// — hãy chạy .\\serve.ps1 để kiểm tra stream HTTP.';
+        audioEl.className = 'warn';
+        return;
+      }
+
+      const sampleAudioPath = '../ÔN TẬP THI/CD _ Ket 5 - Gửi SV/01 - Ket 5 - Test 1 - Part 1.mp3';
+      fetch(encodeURI(sampleAudioPath), { method: 'HEAD' })
+        .then(function (res) {
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+          const bytes = Number(res.headers.get('content-length') || 0);
+          const mb = bytes > 0 ? ' (' + (bytes / (1024 * 1024)).toFixed(2) + ' MB)' : '';
+          audioEl.textContent = 'Sẵn sàng (HTTP ' + res.status + ')' + mb;
+          audioEl.className = 'ok';
+        })
+        .catch(function (err) {
+          audioEl.textContent = 'Lỗi kiểm tra: ' + err.message;
+          audioEl.className = 'err';
+        });
+    })();
+  </script>
+</body>
+</html>
