@@ -2547,3 +2547,153 @@ body.has-audio-dock .app-main {
   line-height: 1.45;
   color: var(--ink-muted);
 }
+
+/* ===== Optional BYOK AI Grader (W2-4) ===== */
+.ai-panel {
+  margin: 14px 0 18px;
+}
+
+.ai-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.ai-run-btn {
+  border-color: var(--accent-blue);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ai-run-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ai-status {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.ai-status.is-ready {
+  color: #0B8A4B;
+  font-weight: 700;
+}
+
+.ai-cfg {
+  margin-top: 10px;
+  padding: 14px 16px;
+  background: var(--bg-bone, #F4F1EA);
+  border-left: 4px solid var(--accent-blue);
+}
+
+.ai-privacy-note {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 78ch;
+}
+
+.ai-cfg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ai-field-full {
+  grid-column: 1 / -1;
+}
+
+.ai-field input,
+.ai-field select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-card, #98989D);
+  border-radius: 6px;
+  background: var(--bg, #FFFFFF);
+  color: var(--ink, #0B0B0D);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ai-key-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ai-key-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-out {
+  margin-top: 10px;
+}
+
+.ai-res-box {
+  padding: 14px 16px;
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--accent-blue);
+  background: var(--bg, #FFFFFF);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ai-res-box.is-err {
+  border-left-color: #D6311F;
+}
+
+.ai-res-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ai-res-summary {
+  margin: 0 0 8px;
+}
+
+.ai-crit-list,
+.ai-err-list {
+  margin: 6px 0 8px;
+  padding-left: 18px;
+}
+
+.ai-crit-list li,
+.ai-err-list li {
+  margin-bottom: 4px;
+}
+
+.ai-improved {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dotted var(--border-hairline);
+}
+
+.ai-improved-text {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  background: var(--bg-bone, #F4F1EA);
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+@media (max-width: 520px) {
+  .ai-cfg-grid {
+    grid-template-columns: 1fr;
+  }
+}

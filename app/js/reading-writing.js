@@ -542,6 +542,7 @@
       '</div>' +
       '</div>' +
       '</div>' +
+      (window.TA1AiGrader ? window.TA1AiGrader.renderPanelHtml(prefix, 'writing') : '') +
       '<div class="ux u014 rw-checklist" id="' + prefix + '-chk" data-u014>' +
       '<div class="u014-head">' +
       '<div><b>Checklist tự chấm Writing</b><span class="u014-sub" aria-live="polite"><span>Rà đủ 5 tiêu chí trước khi nộp</span><span>Đã hoàn thành đủ 5 tiêu chí</span></span></div>' +
@@ -601,11 +602,38 @@
       syncWc();
     }
 
-    if (saveBtn) {
-      saveBtn.addEventListener('click', function () {
-        state.store.drafts[draftKey] = ta.value;
-        saveStore(state.store);
-        window.TA1App.toast('Đã lưu nháp bài viết (' + countWords(ta.value) + ' từ)', { type: 'ok' });
+        if (saveBtn) {
+          saveBtn.addEventListener('click', function () {
+            state.store.drafts[draftKey] = ta.value;
+            saveStore(state.store);
+            window.TA1App.toast('Đã lưu nháp bài viết (' + countWords(ta.value) + ' từ)', { type: 'ok' });
+          });
+        }
+
+    if (window.TA1AiGrader && ta) {
+      window.TA1AiGrader.bindPanel(box, {
+        prefix: prefix,
+        mode: 'writing',
+        getText: function () { return ta.value; },
+        getContext: function () { return writing; },
+        onApplyImproved: function (improved) {
+          var prev = ta.value;
+          ta.value = improved;
+          state.store.drafts[draftKey] = improved;
+          growTa(ta);
+          syncWc();
+          ta.focus();
+          window.TA1App.toast('Đã thay bằng bản gợi ý từ AI', {
+            type: 'ok',
+            undoLabel: 'Hoàn tác',
+            onUndo: function () {
+              ta.value = prev;
+              state.store.drafts[draftKey] = prev;
+              growTa(ta);
+              syncWc();
+            }
+          });
+        }
       });
     }
 

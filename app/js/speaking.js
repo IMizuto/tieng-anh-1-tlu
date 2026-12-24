@@ -607,6 +607,7 @@
       '</div>' +
       '</div>' +
       '</div>' +
+      (window.TA1AiGrader ? window.TA1AiGrader.renderPanelHtml('spk', 'speaking') : '') +
       '</div>' +
       renderTemplatesHtml(item) +
       '</div>' +
@@ -745,6 +746,31 @@
         }
       });
     });
+
+    if (window.TA1AiGrader) {
+      window.TA1AiGrader.bindPanel(root, {
+        prefix: 'spk',
+        mode: 'speaking',
+        getText: function () { return ta.value; },
+        getContext: function () { return item; },
+        onApplyImproved: function (improved) {
+          var prev = ta.value;
+          ta.value = improved;
+          growTextarea(ta);
+          updateComposerRing(ta);
+          ta.focus();
+          window.TA1App.toast('Đã thay bằng kịch bản gợi ý từ AI', {
+            type: 'ok',
+            undoLabel: 'Hoàn tác',
+            onUndo: function () {
+              ta.value = prev;
+              growTextarea(ta);
+              updateComposerRing(ta);
+            }
+          });
+        }
+      });
+    }
 
     growTextarea(ta);
     updateComposerRing(ta);
