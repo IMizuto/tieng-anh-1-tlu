@@ -1,81 +1,139 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TA1 Exam Prep — Khung khởi tạo (Bước 1)</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      max-width: 720px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      line-height: 1.6;
-      color: #1f2937;
-    }
-    h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
-    .sub { color: #6b7280; margin-top: 0; font-size: 0.95rem; }
-    ul { padding-left: 1.25rem; }
-    li { margin-bottom: 0.5rem; }
-    code {
-      background: #f3f4f6;
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.9em;
-    }
-    .ok { color: #047857; font-weight: 600; }
-    .warn { color: #b45309; font-weight: 600; }
-    .err { color: #b91c1c; font-weight: 600; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TA1_ — Ôn Thi Tiếng Anh 1 (ENGL112 · ĐH Thủy Lợi)</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/lucian.css">
+  <link rel="stylesheet" href="styles/main.css">
 </head>
-<body>
-  <h1>TA1 Exam Prep (ENGL112) — Khung khởi tạo Bước 1</h1>
-  <p class="sub">Chưa áp dụng phong cách giao diện. Bước 2 sẽ chọn giao diện Tầng 1 &amp; Tầng 2 qua <code>style-picker</code> và chốt bản đặc tả.</p>
+<body class="ux">
+  <a class="skip-link" href="#app-main">Bỏ qua tới nội dung chính</a>
 
-  <ul>
-    <li>Lưu trữ cục bộ (<code>localStorage</code>): <span id="ls-status">Đang kiểm tra…</span></li>
-    <li>Stream audio gốc (KET 5 — Test 1 Part 1): <span id="audio-status">Đang kiểm tra…</span></li>
-  </ul>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#listening">
+        <span class="wordmark">TA1<span class="wordmark-mark">_</span></span>
+        <span class="brand-meta">ENGL112 · ĐH Thủy Lợi</span>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Chuyển giao diện Sáng hoặc Tối">
+        Giao diện Tối
+      </button>
+    </div>
+  </header>
 
-  <script>
-    (function () {
-      const lsEl = document.getElementById('ls-status');
-      const audioEl = document.getElementById('audio-status');
+  <div class="main-tabs-wrap">
+    <div class="shell">
+      <nav class="main-tabs" role="tablist" aria-label="Phân hệ ôn thi">
+        <button id="tab-listening" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-listening" data-tab="listening">
+          Listening
+        </button>
+        <button id="tab-speaking" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-speaking" data-tab="speaking" tabindex="-1">
+          Speaking
+        </button>
+        <button id="tab-vocab" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-vocab" data-tab="vocab" tabindex="-1">
+          Vocab &amp; Gram
+        </button>
+        <button id="tab-rw" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-rw" data-tab="rw" tabindex="-1">
+          Reading &amp; Writing
+        </button>
+        <button id="tab-mock" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-mock" data-tab="mock" tabindex="-1">
+          Thi thử
+        </button>
+      </nav>
+    </div>
+  </div>
 
-      try {
-        const key = '__ta1_init_check__';
-        localStorage.setItem(key, 'ok');
-        const ok = localStorage.getItem(key) === 'ok';
-        localStorage.removeItem(key);
-        lsEl.textContent = ok ? 'Sẵn sàng (OK)' : 'Không khả dụng';
-        lsEl.className = ok ? 'ok' : 'err';
-      } catch (err) {
-        lsEl.textContent = 'Không khả dụng (' + err.message + ')';
-        lsEl.className = 'err';
-      }
+  <main id="app-main" class="shell app-main">
+    <section id="panel-listening" role="tabpanel" aria-labelledby="tab-listening" data-panel="listening">
+      <div id="listening-root"></div>
+    </section>
 
-      if (location.protocol === 'file:') {
-        audioEl.textContent = 'Đang mở bằng file:// — hãy chạy .\\serve.ps1 để kiểm tra stream HTTP.';
-        audioEl.className = 'warn';
-        return;
-      }
+    <section id="panel-speaking" role="tabpanel" aria-labelledby="tab-speaking" data-panel="speaking" hidden>
+      <div class="section-heading">
+        <span class="eyebrow">Bước B4 · Sắp mở</span>
+        <h1 class="section-title">Speaking</h1>
+        <p class="section-deck">Luyện Part 1 (6 câu giới thiệu bản thân) và 9 thẻ Part 2 theo đề gốc ĐH Thủy Lợi.</p>
+      </div>
+      <div class="roadmap-note">
+        <h3>Nội dung sẽ mở ở Bước B4</h3>
+        <p>Đồng hồ bấm giờ 2 phút + 3 phút, khung Mẫu Để Trả Lời điền khuyết, ô soạn lưu kịch bản cá nhân cục bộ (<code>localStorage</code>), ghi âm nghe lại và TTS đọc mẫu.</p>
+      </div>
+    </section>
 
-      const sampleAudioPath = '../ÔN TẬP THI/CD _ Ket 5 - Gửi SV/01 - Ket 5 - Test 1 - Part 1.mp3';
-      fetch(encodeURI(sampleAudioPath), { method: 'HEAD' })
-        .then(function (res) {
-          if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
-          }
-          const bytes = Number(res.headers.get('content-length') || 0);
-          const mb = bytes > 0 ? ' (' + (bytes / (1024 * 1024)).toFixed(2) + ' MB)' : '';
-          audioEl.textContent = 'Sẵn sàng (HTTP ' + res.status + ')' + mb;
-          audioEl.className = 'ok';
-        })
-        .catch(function (err) {
-          audioEl.textContent = 'Lỗi kiểm tra: ' + err.message;
-          audioEl.className = 'err';
-        });
-    })();
-  </script>
+    <section id="panel-vocab" role="tabpanel" aria-labelledby="tab-vocab" data-panel="vocab" hidden>
+      <div class="section-heading">
+        <span class="eyebrow">Bước B5 · Sắp mở</span>
+        <h1 class="section-title">Vocab &amp; Grammar</h1>
+        <p class="section-deck">Tổng hợp 10 chuyên đề Ngữ pháp và 8 nhóm Từ vựng trọng tâm Unit 1–4.</p>
+      </div>
+      <div class="roadmap-note">
+        <h3>Nội dung sẽ mở ở Bước B5</h3>
+        <p>Tóm tắt kèm ví dụ song ngữ Anh–Việt, Flashcard lật mặt, trắc nghiệm có giải thích chi tiết và danh sách câu làm sai để ôn lại.</p>
+      </div>
+    </section>
+
+    <section id="panel-rw" role="tabpanel" aria-labelledby="tab-rw" data-panel="rw" hidden>
+      <div class="section-heading">
+        <span class="eyebrow">Bước B6 · Sắp mở</span>
+        <h1 class="section-title">Reading &amp; Writing</h1>
+        <p class="section-deck">Luyện đề cuối kỳ phần Reading PET (Part 1, 4, 5), viết lại câu và viết Note/Email 35–45 từ.</p>
+      </div>
+      <div class="roadmap-note">
+        <h3>Nội dung sẽ mở ở Bước B6</h3>
+        <p>Bài đọc kèm thanh tiến độ đọc, mẫu chuyển đổi 3 dạng Sentence Transformation, khung mẫu Note/Email/Postcard kèm bộ đếm từ và checklist tự chấm.</p>
+      </div>
+    </section>
+
+    <section id="panel-mock" role="tabpanel" aria-labelledby="tab-mock" data-panel="mock" hidden>
+      <div class="section-heading">
+        <span class="eyebrow">Bước B6 · Sắp mở</span>
+        <h1 class="section-title">Thi thử Cuối kỳ &amp; Sao lưu JSON</h1>
+        <p class="section-deck">Chế độ đếm ngược 50–55 phút theo đúng cấu trúc đề cuối kỳ ENGL112 và Xuất/Nhập tiến độ cục bộ.</p>
+      </div>
+      <div class="roadmap-note">
+        <h3>Nội dung sẽ mở ở Bước B6</h3>
+        <p>Toàn bộ dữ liệu lưu 100% cục bộ trên trình duyệt (Zero-PII, không gửi máy chủ), hỗ trợ Xuất/Nhập tệp JSON để sao lưu tiến độ giữa các thiết bị.</p>
+      </div>
+    </section>
+  </main>
+
+  <aside id="audio-dock" class="audio-dock" aria-label="Trình phát bài nghe" hidden>
+    <audio id="audio-el" preload="metadata"></audio>
+    <div class="dock-row">
+      <button id="dock-back" class="dock-btn" type="button" aria-label="Tua lùi 5 giây">-5s</button>
+      <button id="dock-play" class="dock-btn dock-btn--play" type="button" aria-label="Phát bài nghe">
+        <svg id="dock-play-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l10.5-6.5z"/>
+        </svg>
+      </button>
+      <button id="dock-fwd" class="dock-btn" type="button" aria-label="Tua tới 5 giây">+5s</button>
+      <div class="dock-track">
+        <div class="dock-meta">
+          <span id="dock-label" class="dock-label">Chưa chọn bài nghe</span>
+          <span id="dock-time" class="dock-time">00:00 / 00:00</span>
+        </div>
+        <input id="dock-seek" class="dock-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Vị trí phát bài nghe">
+      </div>
+      <button id="dock-speed" class="dock-speed" type="button" aria-label="Đổi tốc độ phát">1x</button>
+    </div>
+  </aside>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh đề phóng to" hidden>
+    <div class="lightbox-bar">
+      <span id="lightbox-caption">Trang đề thi</span>
+      <button id="lightbox-close" class="lightbox-close" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="lightbox-scroll">
+      <img id="lightbox-img" src="" alt="Ảnh đề thi phóng to">
+    </div>
+  </div>
+
+  <section id="toast-region" class="ux u435-rg" aria-label="Thông báo" aria-live="polite"></section>
+
+  <script src="data/listening.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/listening.js"></script>
 </body>
 </html>
