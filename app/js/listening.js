@@ -586,7 +586,7 @@
       '<div class="stat-block"><span class="stat-figure">' + doneCount + '/' + allItems.length + '</span><span class="stat-label">Bài đã luyện</span></div>' +
       '<div class="stat-block"><span class="stat-figure">' + keyCount + '/' + allItems.length + '</span><span class="stat-label">Có KEY PDF gốc</span></div>' +
       '</div>' +
-      '<p class="sunburst-note">Lưu ý: nhóm audio bổ trợ &amp; Workbook cần chạy cục bộ qua <code>.\\serve.ps1</code> (không đẩy lên GitHub Pages).</p>' +
+      '<p class="sunburst-note">Tiến độ, điểm số và ghi chú nghe chủ động lưu 100% cục bộ trên trình duyệt — nghe trực tiếp cả trên web lẫn offline.</p>' +
       '</div>' +
       '<div class="sunburst-cta">' +
       renderMagneticBtn('btn-next-supp', ctaLabel, 'Đang mở bài', true) +
@@ -876,7 +876,7 @@
       '<p class="runner-subtitle">' + esc(item.subtitle) + '</p>' +
       '</div>' +
       '<div id="listening-audio-error" class="audio-error"' + (state.audioError ? '' : ' hidden') + '>' +
-      'Không tải được file nghe bổ trợ. Nhóm bài này không nằm trên GitHub Pages — hãy chạy <code>.\\serve.ps1</code> và mở <code>http://127.0.0.1:8080/app/</code>.' +
+      'Không tải được file nghe — kiểm tra kết nối mạng (nếu đang mở bản Web) hoặc chạy <code>.\\serve.ps1</code> khi dùng offline.' +
       '</div>' +
       noteHtml +
       bodyHtml +
