@@ -719,6 +719,563 @@
         options: ['disappointed', 'disappointing', 'disappoint', 'disappointment'],
         answer: 0,
         explanationVi: 'Mô tả CẢM XÚC của người (the audience felt...) → dùng tính từ đuôi -ed: "disappointed with".'
+      },
+
+      /* ===== Unit 1 mở rộng (q1-09..q1-25) ===== */
+      {
+        id: 'q1-09', unit: 1, category: 'grammar', topicRef: 'G01',
+        prompt: 'She _____ late for her morning lecture.',
+        options: ['is never', 'never is', 'does never', 'never does'],
+        answer: 0,
+        explanationVi: 'Trạng từ tần suất "never" đứng SAU động từ to be ("is never").'
+      },
+      {
+        id: 'q1-10', unit: 1, category: 'grammar', topicRef: 'G02',
+        prompt: 'Please be quiet! The students _____ their midterm listening test.',
+        options: ['take', 'are taking', 'took', 'have taken'],
+        answer: 1,
+        explanationVi: 'Dấu hiệu mệnh lệnh "Please be quiet!" chỉ hành động đang diễn ra ngay lúc nói → dùng "are taking".'
+      },
+      {
+        id: 'q1-11', unit: 1, category: 'grammar', topicRef: 'G02',
+        prompt: 'I _____ what the lecturer is explaining about relative clauses.',
+        options: ['am understanding', 'understand', 'am understood', 'understanding'],
+        answer: 1,
+        explanationVi: '"understand" là động từ chỉ nhận thức (stative verb), không dùng ở thì tiếp diễn.'
+      },
+      {
+        id: 'q1-12', unit: 1, category: 'grammar', topicRef: 'G01',
+        prompt: 'How often _____ your brother go to the campus gym?',
+        options: ['do', 'is', 'does', 'are'],
+        answer: 2,
+        explanationVi: 'Chủ ngữ số ít "your brother" + động từ thường "go" ở Hiện tại đơn → mượn trợ động từ "does".'
+      },
+      {
+        id: 'q1-13', unit: 1, category: 'grammar', topicRef: 'G03',
+        prompt: "I don't mind _____ early if I have an important exam.",
+        options: ['get up', 'to get up', 'getting up', 'got up'],
+        answer: 2,
+        explanationVi: 'Cấu trúc cố định: "don\'t mind + V-ing" (không ngại làm gì).'
+      },
+      {
+        id: 'q1-14', unit: 1, category: 'grammar', topicRef: 'G03',
+        prompt: 'Lan is really keen on _____ watercolour portraits in her free time.',
+        options: ['paint', 'painting', 'to paint', 'painted'],
+        answer: 1,
+        explanationVi: 'Sau giới từ "on" trong "keen on" phải dùng danh động từ V-ing ("painting").'
+      },
+      {
+        id: 'q1-15', unit: 1, category: 'grammar', topicRef: 'G03',
+        prompt: 'Avoid _____ your phone right before going to bed.',
+        options: ['check', 'to check', 'checking', 'checked'],
+        answer: 2,
+        explanationVi: 'Động từ "avoid" luôn đi với V-ing ("avoid checking").'
+      },
+      {
+        id: 'q1-16', unit: 1, category: 'grammar', topicRef: 'G03',
+        prompt: 'He spends two hours every evening _____ English listening exercises.',
+        options: ['doing', 'do', 'to do', 'did'],
+        answer: 0,
+        explanationVi: 'Cấu trúc: "spend + thời gian + V-ing" → "doing".'
+      },
+      {
+        id: 'q1-17', unit: 1, category: 'grammar', topicRef: 'G04',
+        prompt: '_____ it was raining heavily, we walked to the science lab on time.',
+        options: ['Because', 'So', 'Although', 'Despite'],
+        answer: 2,
+        explanationVi: 'Phía sau là mệnh đề đầy đủ (it was raining) mang nghĩa tương phản → dùng "Although".'
+      },
+      {
+        id: 'q1-18', unit: 1, category: 'grammar', topicRef: 'G04',
+        prompt: '_____ the heavy traffic, Nam arrived at the reception before 8 a.m.',
+        options: ['Although', 'Despite', 'Because', 'However'],
+        answer: 1,
+        explanationVi: 'Phía sau là cụm danh từ "the heavy traffic" mang nghĩa nhượng bộ → dùng "Despite".'
+      },
+      {
+        id: 'q1-19', unit: 1, category: 'grammar', topicRef: 'G04',
+        prompt: 'Minh forgot to bring his umbrella, _____ he got completely wet.',
+        options: ['because', 'but', 'so', 'although'],
+        answer: 2,
+        explanationVi: 'Vế sau là kết quả của việc quên ô → dùng "so" (vì vậy).'
+      },
+      {
+        id: 'q1-20', unit: 1, category: 'vocab', topicRef: 'V01',
+        prompt: 'If you have a question about admissions, please ask at the _____.',
+        options: ['canteen', 'reception', 'playground', 'football pitch'],
+        answer: 1,
+        explanationVi: '"reception" là quầy lễ tân / nơi tiếp đón và hướng dẫn khách.'
+      },
+      {
+        id: 'q1-21', unit: 1, category: 'vocab', topicRef: 'V01',
+        prompt: 'Students usually have lunch together in the school _____ at noon.',
+        options: ['library', 'science lab', 'canteen', 'art room'],
+        answer: 2,
+        explanationVi: '"canteen" là căn-tin / nhà ăn trong trường học.'
+      },
+      {
+        id: 'q1-22', unit: 1, category: 'vocab', topicRef: 'V02',
+        prompt: 'Remember to _____ your written assignment before Friday afternoon.',
+        options: ['hand in', 'go on', 'look up', 'turn off'],
+        answer: 0,
+        explanationVi: '"hand in" nghĩa là nộp bài tập cho giáo viên.'
+      },
+      {
+        id: 'q1-23', unit: 1, category: 'vocab', topicRef: 'V02',
+        prompt: 'Huy studied every night because he did not want to _____ the final exam.',
+        options: ['pass', 'attend', 'fail', 'perform'],
+        answer: 2,
+        explanationVi: 'Không muốn trượt kỳ thi → "fail the final exam" (trái nghĩa với "pass").'
+      },
+      {
+        id: 'q1-24', unit: 1, category: 'grammar', topicRef: 'G01',
+        prompt: 'Look! Someone _____ our bicycles near the main gate.',
+        options: ['fixes', 'is fixing', 'fix', 'fixed'],
+        answer: 1,
+        explanationVi: 'Có từ cảm thán "Look!" → hành động đang xảy ra ngay lúc nói → dùng "is fixing".'
+      },
+      {
+        id: 'q1-25', unit: 1, category: 'grammar', topicRef: 'G04',
+        prompt: 'You will miss the morning bus _____ you leave the house right now.',
+        options: ['if', 'unless', 'because', 'so'],
+        answer: 1,
+        explanationVi: '"unless" = "if ... not" (trừ khi bạn rời nhà ngay bây giờ, bạn sẽ lỡ xe buýt).'
+      },
+
+      /* ===== Unit 2 mở rộng (q2-09..q2-25) ===== */
+      {
+        id: 'q2-09', unit: 2, category: 'grammar', topicRef: 'G05',
+        prompt: 'Last weekend, our class _____ a friendly volleyball match at the stadium.',
+        options: ['win', 'wins', 'won', 'winning'],
+        answer: 2,
+        explanationVi: 'Mốc quá khứ "Last weekend" → quá khứ đơn của "win" là "won".'
+      },
+      {
+        id: 'q2-10', unit: 2, category: 'grammar', topicRef: 'G05',
+        prompt: '_____ you enjoy the outdoor climbing trip two days ago?',
+        options: ['Do', 'Were', 'Did', 'Are'],
+        answer: 2,
+        explanationVi: 'Câu hỏi Quá khứ đơn với động từ thường "enjoy" → mượn "Did".'
+      },
+      {
+        id: 'q2-11', unit: 2, category: 'grammar', topicRef: 'G05',
+        prompt: 'She _____ a new school record in the 100-metre race yesterday.',
+        options: ['break', 'broke', 'broken', 'was breaking'],
+        answer: 1,
+        explanationVi: 'Sự kiện hoàn tất "yesterday" → dạng V2 của "break" là "broke".'
+      },
+      {
+        id: 'q2-12', unit: 2, category: 'grammar', topicRef: 'G06',
+        prompt: 'What _____ you doing at 8 p.m. last night when I texted you?',
+        options: ['did', 'are', 'were', 'was'],
+        answer: 2,
+        explanationVi: 'Giờ cụ thể trong quá khứ "at 8 p.m. last night" với chủ ngữ "you" → "were".'
+      },
+      {
+        id: 'q2-13', unit: 2, category: 'grammar', topicRef: 'G06',
+        prompt: 'They were warming up on the pitch when the rain _____.',
+        options: ['starts', 'started', 'was starting', 'is starting'],
+        answer: 1,
+        explanationVi: 'Hành động ngắn xen vào (mưa bắt đầu) sau "when" → dùng Quá khứ đơn "started".'
+      },
+      {
+        id: 'q2-14', unit: 2, category: 'grammar', topicRef: 'G06',
+        prompt: 'While Dad was mowing the lawn, Mum _____ dinner in the kitchen.',
+        options: ['cooked', 'cooks', 'was cooking', 'has cooked'],
+        answer: 2,
+        explanationVi: 'Hai hành động kéo dài diễn ra SONG SONG trong quá khứ → cả hai đều dùng Quá khứ tiếp diễn ("was cooking").'
+      },
+      {
+        id: 'q2-15', unit: 2, category: 'grammar', topicRef: 'G05',
+        prompt: 'Peter turned on the television, but there _____ nothing interesting on.',
+        options: ['is', 'was', 'were', 'did'],
+        answer: 1,
+        explanationVi: 'Chủ ngữ "nothing" luôn đi với động từ số ít; thì kể chuyện quá khứ → "was".'
+      },
+      {
+        id: 'q2-16', unit: 2, category: 'vocab', topicRef: 'V03',
+        prompt: 'A great coach always encourages players to _____ in themselves.',
+        options: ['join', 'stay', 'believe', 'hand'],
+        answer: 2,
+        explanationVi: '"believe in" nghĩa là tin tưởng vào năng lực của bản thân/ai đó.'
+      },
+      {
+        id: 'q2-17', unit: 2, category: 'vocab', topicRef: 'V03',
+        prompt: 'Because of the storm, we decided to _____ in and watch a sports documentary.',
+        options: ['stay', 'give', 'join', 'get'],
+        answer: 0,
+        explanationVi: '"stay in" nghĩa là ở trong nhà, không ra ngoài.'
+      },
+      {
+        id: 'q2-18', unit: 2, category: 'vocab', topicRef: 'V03',
+        prompt: 'Mai trained every day because she wanted to _____ in the university swimming team.',
+        options: ['stay', 'get', 'hand', 'give'],
+        answer: 1,
+        explanationVi: '"get in" nghĩa là được nhận vào / lọt vào đội tuyển.'
+      },
+      {
+        id: 'q2-19', unit: 2, category: 'vocab', topicRef: 'V04',
+        prompt: 'In winter, many tourists go to the mountains to _____ skiing.',
+        options: ['do', 'play', 'go', 'make'],
+        answer: 2,
+        explanationVi: 'Hoạt động thể thao ngoài trời kết thúc bằng -ing ("skiing") đi với "go".'
+      },
+      {
+        id: 'q2-20', unit: 2, category: 'vocab', topicRef: 'V04',
+        prompt: 'Do you _____ basketball or volleyball with your classmates on Saturdays?',
+        options: ['do', 'go', 'play', 'run'],
+        answer: 2,
+        explanationVi: 'Các môn thể thao có bóng dùng động từ "play".'
+      },
+      {
+        id: 'q2-21', unit: 2, category: 'vocab', topicRef: 'V04',
+        prompt: 'The two boxers stepped into the _____ as the crowd cheered loudly.',
+        options: ['court', 'pitch', 'ring', 'track'],
+        answer: 2,
+        explanationVi: 'Võ đài đấm bốc (boxing) gọi là "ring".'
+      },
+      {
+        id: 'q2-22', unit: 2, category: 'vocab', topicRef: 'V04',
+        prompt: 'The runners are training hard on the running _____ before the tournament.',
+        options: ['track', 'court', 'pitch', 'ring'],
+        answer: 0,
+        explanationVi: 'Đường chạy điền kinh là "track" (tennis → court, football → pitch).'
+      },
+      {
+        id: 'q2-23', unit: 2, category: 'vocab', topicRef: 'V04',
+        prompt: 'Over two hundred _____ from twelve schools entered the marathon.',
+        options: ['competitions', 'competitors', 'competitive', 'compete'],
+        answer: 1,
+        explanationVi: 'Cần danh từ chỉ NGƯỜI (thí sinh / vận động viên) sau số lượng → "competitors".'
+      },
+      {
+        id: 'q2-24', unit: 2, category: 'vocab', topicRef: 'V04',
+        prompt: 'Every player should show _____ for the referee’s decisions.',
+        options: ['respect', 'record', 'defeat', 'luck'],
+        answer: 0,
+        explanationVi: 'Cụm từ chuẩn: "show respect for" (tôn trọng trọng tài).'
+      },
+      {
+        id: 'q2-25', unit: 2, category: 'grammar', topicRef: 'G06',
+        prompt: 'I _____ to school when I suddenly saw my old PE teacher.',
+        options: ['walk', 'walked', 'was walking', 'am walking'],
+        answer: 2,
+        explanationVi: 'Hành động đang diễn ra làm nền (đang đi bộ tới trường) → dùng Quá khứ tiếp diễn "was walking".'
+      },
+
+      /* ===== Unit 3 mở rộng (q3-09..q3-25) ===== */
+      {
+        id: 'q3-09', unit: 3, category: 'grammar', topicRef: 'G07',
+        prompt: 'Hung wants to buy a pair of _____ trainers for jogging.',
+        options: ['running new white', 'new white running', 'white new running', 'new running white'],
+        answer: 1,
+        explanationVi: 'OSASCOMP: Age (new) → Colour (white) → Purpose (running) + trainers.'
+      },
+      {
+        id: 'q3-10', unit: 3, category: 'grammar', topicRef: 'G07',
+        prompt: 'My mum gave me a _____ scarf for my birthday.',
+        options: ['lovely long silk', 'silk lovely long', 'long silk lovely', 'lovely silk long'],
+        answer: 0,
+        explanationVi: 'OSASCOMP: Opinion (lovely) → Size/Length (long) → Material (silk) + scarf.'
+      },
+      {
+        id: 'q3-11', unit: 3, category: 'grammar', topicRef: 'G08',
+        prompt: 'That department store is _____ shop in our whole district.',
+        options: ['bigger', 'the bigger', 'biggest', 'the biggest'],
+        answer: 3,
+        explanationVi: 'So sánh nhất trong phạm vi "in our whole district" phải có "the" → "the biggest".'
+      },
+      {
+        id: 'q3-12', unit: 3, category: 'grammar', topicRef: 'G08',
+        prompt: 'This shopping mall is much _____ at the weekend than on weekdays.',
+        options: ['busy', 'busier', 'more busy', 'the busiest'],
+        answer: 1,
+        explanationVi: 'Tính từ 2 âm tiết tận cùng bằng -y ("busy") đổi thành -ier khi so sánh hơn ("busier").'
+      },
+      {
+        id: 'q3-13', unit: 3, category: 'grammar', topicRef: 'G08',
+        prompt: 'In my opinion, buying clothes without trying them on is the _____ mistake.',
+        options: ['bad', 'worse', 'worst', 'most bad'],
+        answer: 2,
+        explanationVi: 'So sánh nhất bất quy tắc của "bad" là "the worst".'
+      },
+      {
+        id: 'q3-14', unit: 3, category: 'grammar', topicRef: 'G09',
+        prompt: 'The backpack _____ I ordered online arrived two days early.',
+        options: ['who', 'which', 'where', 'when'],
+        answer: 1,
+        explanationVi: '"The backpack" chỉ đồ vật → dùng đại từ quan hệ "which".'
+      },
+      {
+        id: 'q3-15', unit: 3, category: 'grammar', topicRef: 'G09',
+        prompt: 'This is the designer _____ winter collection sold out in one hour.',
+        options: ['who', 'which', 'where', 'whose'],
+        answer: 3,
+        explanationVi: 'Diễn tả quan hệ sở hữu (bộ sưu tập CỦA nhà thiết kế) → dùng "whose".'
+      },
+      {
+        id: 'q3-16', unit: 3, category: 'grammar', topicRef: 'G09',
+        prompt: 'That is the café _____ we usually compare shopping prices after class.',
+        options: ['which', 'who', 'where', 'whose'],
+        answer: 2,
+        explanationVi: 'Chỉ nơi chốn với mệnh đề đầy đủ phía sau ("we usually compare...") → dùng "where".'
+      },
+      {
+        id: 'q3-17', unit: 3, category: 'vocab', topicRef: 'V05',
+        prompt: 'She prefers wearing _____ T-shirts in summer because they are soft and cool.',
+        options: ['cotton', 'metal', 'glass', 'wooden'],
+        answer: 0,
+        explanationVi: '"cotton" là chất liệu vải bông thoáng mát, phù hợp mùa hè.'
+      },
+      {
+        id: 'q3-18', unit: 3, category: 'vocab', topicRef: 'V05',
+        prompt: 'That dark green colour really _____ your eyes and skin tone.',
+        options: ['fits', 'suits', 'wears', 'takes'],
+        answer: 1,
+        explanationVi: '"suit" dùng khi màu sắc hoặc kiểu dáng hợp với dáng người / nước da.'
+      },
+      {
+        id: 'q3-19', unit: 3, category: 'vocab', topicRef: 'V05',
+        prompt: 'Do these brown boots _____ my leather belt?',
+        options: ['fit', 'suit', 'match', 'cost'],
+        answer: 2,
+        explanationVi: '"match" dùng khi hai món đồ phối hợp hài hòa về màu sắc hoặc phong cách.'
+      },
+      {
+        id: 'q3-20', unit: 3, category: 'vocab', topicRef: 'V06',
+        prompt: 'Excuse me, where is the _____ room? I want to try this coat on.',
+        options: ['waiting', 'dining', 'changing', 'sitting'],
+        answer: 2,
+        explanationVi: '"changing room" (hoặc fitting room) là phòng thử đồ trong cửa hàng.'
+      },
+      {
+        id: 'q3-21', unit: 3, category: 'vocab', topicRef: 'V06',
+        prompt: 'The jeans were half price during the end-of-season sale — a real _____!',
+        options: ['bargain', 'receipt', 'refund', 'debt'],
+        answer: 0,
+        explanationVi: '"bargain" là món hời (mua được đồ tốt với giá rẻ bất ngờ).'
+      },
+      {
+        id: 'q3-22', unit: 3, category: 'vocab', topicRef: 'V06',
+        prompt: 'The laptop is too expensive; I simply cannot _____ it this semester.',
+        options: ['spend', 'afford', 'pay', 'charge'],
+        answer: 1,
+        explanationVi: '"cannot afford sth" nghĩa là không đủ khả năng tài chính để mua món đó.'
+      },
+      {
+        id: 'q3-23', unit: 3, category: 'vocab', topicRef: 'V06',
+        prompt: 'If the jumper is faulty, the store will give you a full _____.',
+        options: ['discount', 'refund', 'queue', 'label'],
+        answer: 1,
+        explanationVi: '"full refund" nghĩa là hoàn lại toàn bộ số tiền đã thanh toán.'
+      },
+      {
+        id: 'q3-24', unit: 3, category: 'grammar', topicRef: 'G08',
+        prompt: 'No other bookstore in town is as _____ as the one near the library.',
+        options: ['larger', 'largest', 'large', 'more large'],
+        answer: 2,
+        explanationVi: 'Giữa hai từ "as ... as" luôn giữ tính từ nguyên mẫu "large".'
+      },
+      {
+        id: 'q3-25', unit: 3, category: 'vocab', topicRef: 'V06',
+        prompt: 'Can I _____ these sunglasses on before deciding to buy them?',
+        options: ['put', 'try', 'wear', 'take'],
+        answer: 1,
+        explanationVi: 'Cụm động từ "try something on" nghĩa là mặc/đeo thử đồ.'
+      },
+
+      /* ===== Unit 4 mở rộng (q4-09..q4-25) ===== */
+      {
+        id: 'q4-09', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'Have you _____ watched a live jazz concert outdoors?',
+        options: ['never', 'yet', 'ever', 'ago'],
+        answer: 2,
+        explanationVi: 'Trong câu hỏi trải nghiệm ở thì Hiện tại hoàn thành dùng "ever" (đã từng ... chưa?).'
+      },
+      {
+        id: 'q4-10', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'We have _____ finished booking our cinema tickets online.',
+        options: ['just', 'yet', 'since', 'last'],
+        answer: 0,
+        explanationVi: '"just" đứng giữa "have/has" và V3 diễn tả việc vừa mới xảy ra.'
+      },
+      {
+        id: 'q4-11', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'Tom is not at home right now; he has _____ to the bowling alley.',
+        options: ['been', 'gone', 'went', 'go'],
+        answer: 1,
+        explanationVi: '"has gone to" = đã đi và HIỆN VẪN CHƯA VỀ (khác với "has been to" = đã đi và quay về rồi).'
+      },
+      {
+        id: 'q4-12', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'I have _____ been to Da Nang twice, and I love the beaches there.',
+        options: ['gone', 'been', 'went', 'going'],
+        answer: 1,
+        explanationVi: 'Kể về trải nghiệm đã từng tới nơi đó và đã quay về → dùng "have been to".'
+      },
+      {
+        id: 'q4-13', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'How long _____ you owned that electric guitar?',
+        options: ['did', 'do', 'have', 'are'],
+        answer: 2,
+        explanationVi: 'Hỏi khoảng thời gian kéo dài tới hiện tại ("How long ... owned") → dùng Hiện tại hoàn thành "have".'
+      },
+      {
+        id: 'q4-14', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'Our music club _____ its first charity show in 2023.',
+        options: ['has organised', 'organised', 'organises', 'has been'],
+        answer: 1,
+        explanationVi: 'Có mốc thời gian cụ thể đã kết thúc "in 2023" → bắt buộc dùng Quá khứ đơn "organised".'
+      },
+      {
+        id: 'q4-15', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'This is the first time I _____ such a relaxing yoga class.',
+        options: ['try', 'tried', 'have tried', 'am trying'],
+        answer: 2,
+        explanationVi: 'Cấu trúc cố định: "This is the first time + S + have/has + V3".'
+      },
+      {
+        id: 'q4-16', unit: 4, category: 'vocab', topicRef: 'V07',
+        prompt: 'A quiet walk by the lake gives me a wonderful sense of _____.',
+        options: ['relax', 'relaxed', 'relaxing', 'relaxation'],
+        answer: 3,
+        explanationVi: 'Sau giới từ "of" trong "sense of ..." cần một danh từ → "relaxation".'
+      },
+      {
+        id: 'q4-17', unit: 4, category: 'vocab', topicRef: 'V07',
+        prompt: 'The young _____ played the piano beautifully for the whole theatre.',
+        options: ['music', 'musical', 'musician', 'musically'],
+        answer: 2,
+        explanationVi: 'Sau tính từ "young" cần danh từ chỉ NGƯỜI biểu diễn âm nhạc → "musician".'
+      },
+      {
+        id: 'q4-18', unit: 4, category: 'vocab', topicRef: 'V07',
+        prompt: 'Everyone could feel the _____ in the stadium before the festival started.',
+        options: ['excite', 'excited', 'exciting', 'excitement'],
+        answer: 3,
+        explanationVi: 'Sau mạo từ "the" cần một danh từ → "excitement" (sự hào hứng).'
+      },
+      {
+        id: 'q4-19', unit: 4, category: 'vocab', topicRef: 'V08',
+        prompt: 'That sci-fi movie was so _____ that I almost fell asleep halfway through.',
+        options: ['bored', 'boring', 'bore', 'boredom'],
+        answer: 1,
+        explanationVi: 'Miêu tả bản chất GÂY chán của bộ phim → dùng tính từ đuôi -ing: "boring".'
+      },
+      {
+        id: 'q4-20', unit: 4, category: 'vocab', topicRef: 'V08',
+        prompt: 'His parents are very proud _____ his violin performance.',
+        options: ['about', 'with', 'of', 'in'],
+        answer: 2,
+        explanationVi: 'Cụm tính từ giới từ chuẩn: "proud of someone/something" (tự hào về).'
+      },
+      {
+        id: 'q4-21', unit: 4, category: 'vocab', topicRef: 'V08',
+        prompt: 'The kids are really excited _____ going to the amusement park tomorrow.',
+        options: ['of', 'about', 'at', 'with'],
+        answer: 1,
+        explanationVi: 'Cụm cố định: "excited about + N/V-ing" (hào hứng về việc gì).'
+      },
+      {
+        id: 'q4-22', unit: 4, category: 'vocab', topicRef: 'V08',
+        prompt: 'After cycling for two hours, I felt completely _____.',
+        options: ['exhausting', 'exhausted', 'exhaust', 'exhaustion'],
+        answer: 1,
+        explanationVi: 'Miêu tả cảm giác kiệt sức của người nói ("I felt...") → dùng tính từ đuôi -ed: "exhausted".'
+      },
+      {
+        id: 'q4-23', unit: 4, category: 'vocab', topicRef: 'V08',
+        prompt: 'Minh is getting bored _____ playing the same video game every weekend.',
+        options: ['of', 'on', 'with', 'to'],
+        answer: 2,
+        explanationVi: 'Cụm thường gặp chuẩn B1: "bored with + N/V-ing" (chán ngán với).'
+      },
+      {
+        id: 'q4-24', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'She hasn’t visited the art gallery _____ last autumn.',
+        options: ['for', 'since', 'ago', 'during'],
+        answer: 1,
+        explanationVi: '"last autumn" là mốc thời gian cụ thể trong quá khứ → dùng "since".'
+      },
+      {
+        id: 'q4-25', unit: 4, category: 'grammar', topicRef: 'G10',
+        prompt: 'The last time I went to a theatre was six months _____.',
+        options: ['since', 'for', 'yet', 'ago'],
+        answer: 3,
+        explanationVi: 'Cấu trúc Quá khứ đơn "The last time S + V2 was + khoảng thời gian + ago".'
+      }
+    ],
+
+    quizSets: [
+      {
+        id: 'set-u1',
+        code: 'Đ1',
+        unit: 1,
+        title: 'Đề Unit 1 · All about me',
+        desc: '20 câu trọng tâm Thì HT, V-ing, Liên từ & Trường học',
+        questionIds: [
+          'q1-01', 'q1-02', 'q1-03', 'q1-04', 'q1-05', 'q1-06', 'q1-07', 'q1-08', 'q1-09', 'q1-10',
+          'q1-11', 'q1-12', 'q1-13', 'q1-14', 'q1-15', 'q1-16', 'q1-17', 'q1-18', 'q1-19', 'q1-20'
+        ]
+      },
+      {
+        id: 'set-u2',
+        code: 'Đ2',
+        unit: 2,
+        title: 'Đề Unit 2 · Winning & losing',
+        desc: '20 câu Quá khứ đơn/TD, Phrasal verbs in & Thể thao',
+        questionIds: [
+          'q2-01', 'q2-02', 'q2-03', 'q2-04', 'q2-05', 'q2-06', 'q2-07', 'q2-08', 'q2-09', 'q2-10',
+          'q2-11', 'q2-12', 'q2-13', 'q2-14', 'q2-15', 'q2-16', 'q2-17', 'q2-18', 'q2-19', 'q2-20'
+        ]
+      },
+      {
+        id: 'set-u3',
+        code: 'Đ3',
+        unit: 3,
+        title: "Đề Unit 3 · Let's shop!",
+        desc: '20 câu Trật tự tính từ, So sánh, MĐQH & Mua sắm',
+        questionIds: [
+          'q3-01', 'q3-02', 'q3-03', 'q3-04', 'q3-05', 'q3-06', 'q3-07', 'q3-08', 'q3-09', 'q3-10',
+          'q3-11', 'q3-12', 'q3-13', 'q3-14', 'q3-15', 'q3-16', 'q3-17', 'q3-18', 'q3-19', 'q3-20'
+        ]
+      },
+      {
+        id: 'set-u4',
+        code: 'Đ4',
+        unit: 4,
+        title: 'Đề Unit 4 · Relax!',
+        desc: '20 câu HTHT vs QKĐ, Cấu tạo từ & Cảm xúc -ed/-ing',
+        questionIds: [
+          'q4-01', 'q4-02', 'q4-03', 'q4-04', 'q4-05', 'q4-06', 'q4-07', 'q4-08', 'q4-09', 'q4-10',
+          'q4-11', 'q4-12', 'q4-13', 'q4-14', 'q4-15', 'q4-16', 'q4-17', 'q4-18', 'q4-19', 'q4-20'
+        ]
+      },
+      {
+        id: 'set-mix-1',
+        code: 'T1',
+        unit: 'all',
+        title: 'Đề trộn Tổng hợp 1 (U1–U4)',
+        desc: '20 câu phân bổ đều 4 Unit chuẩn đề thi ENGL112',
+        questionIds: [
+          'q1-01', 'q1-02', 'q1-03', 'q1-04', 'q1-05',
+          'q2-01', 'q2-02', 'q2-03', 'q2-04', 'q2-05',
+          'q3-01', 'q3-02', 'q3-03', 'q3-04', 'q3-05',
+          'q4-01', 'q4-02', 'q4-03', 'q4-04', 'q4-05'
+        ]
+      },
+      {
+        id: 'set-mix-2',
+        code: 'T2',
+        unit: 'all',
+        title: 'Đề trộn Tổng hợp 2 (Bẫy hay sai U1–U4)',
+        desc: '20 câu tập trung các bẫy dễ mất điểm ở cả 4 Unit',
+        questionIds: [
+          'q1-21', 'q1-22', 'q1-23', 'q1-24', 'q1-25',
+          'q2-21', 'q2-22', 'q2-23', 'q2-24', 'q2-25',
+          'q3-21', 'q3-22', 'q3-23', 'q3-24', 'q3-25',
+          'q4-21', 'q4-22', 'q4-23', 'q4-24', 'q4-25'
+        ]
       }
     ]
   };

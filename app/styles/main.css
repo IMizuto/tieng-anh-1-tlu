@@ -2387,3 +2387,125 @@ body.has-audio-dock .app-main {
   line-height: 1.6;
   max-width: 76ch;
 }
+
+/* ===== SM-2 SRS & 6 Quiz Sets (W2-2) ===== */
+.vg-srs-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  background: var(--bg-bone, #F4F1EA);
+  border-left: 4px solid var(--accent-blue);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vg-srs-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 600px;
+  margin: 14px auto 6px;
+}
+
+.vg-srs-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  padding: 8px 6px;
+  border: 1.5px solid var(--border-card, #98989D);
+  border-radius: 6px;
+  background: var(--bg, #FFFFFF);
+  color: var(--ink, #0B0B0D);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.vg-srs-btn small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.vg-srs-btn.is-again { border-color: #D6311F; }
+.vg-srs-btn.is-hard { border-color: #C47A12; }
+.vg-srs-btn.is-good { border-color: var(--accent-blue); }
+.vg-srs-btn.is-easy { border-color: #0B8A4B; }
+
+.vg-srs-btn:hover {
+  background: var(--bg-bone, #F4F1EA);
+}
+
+.vg-srs-hint {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.vg-set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 14px 0 20px;
+}
+
+.vg-set-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid transparent;
+  background: var(--bg, #FFFFFF);
+  color: var(--ink, #0B0B0D);
+  text-align: left;
+  cursor: pointer;
+}
+
+.vg-set-btn:hover {
+  border-color: var(--border-card, #98989D);
+}
+
+.vg-set-btn.is-active {
+  background: var(--bg-bone, #F4F1EA);
+  border-color: var(--border-card, #98989D);
+  border-left-color: var(--accent-blue);
+}
+
+.vg-set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.vg-set-title {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.vg-set-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 520px) {
+  .vg-srs-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vg-set-grid {
+    grid-template-columns: 1fr;
+  }
+}

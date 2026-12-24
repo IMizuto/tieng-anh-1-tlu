@@ -158,20 +158,29 @@
   }
 
   /* ===== Storage ===== */
+  function getSrs() {
+    return rootObj.TA1Srs || null;
+  }
+
   function loadStore() {
-    if (typeof localStorage === 'undefined') {
-      return { masteredCards: {}, wrongQuizIds: [], quizBest: {} };
-    }
+    var empty = { masteredCards: {}, wrongQuizIds: [], quizBest: {}, srsCards: {}, quizSrs: {} };
+    if (typeof localStorage === 'undefined') return empty;
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       var parsed = raw ? JSON.parse(raw) : {};
+      var mastered = parsed && parsed.masteredCards && typeof parsed.masteredCards === 'object' ? parsed.masteredCards : {};
+      var srsRaw = parsed && parsed.srsCards && typeof parsed.srsCards === 'object' ? parsed.srsCards : {};
+      var srs = getSrs();
+      var srsCards = srs ? srs.migrateLegacyMastered(mastered, srsRaw) : srsRaw;
       return {
-        masteredCards: parsed && parsed.masteredCards && typeof parsed.masteredCards === 'object' ? parsed.masteredCards : {},
+        masteredCards: mastered,
         wrongQuizIds: parsed && Array.isArray(parsed.wrongQuizIds) ? parsed.wrongQuizIds : [],
-        quizBest: parsed && parsed.quizBest && typeof parsed.quizBest === 'object' ? parsed.quizBest : {}
+        quizBest: parsed && parsed.quizBest && typeof parsed.quizBest === 'object' ? parsed.quizBest : {},
+        srsCards: srsCards,
+        quizSrs: parsed && parsed.quizSrs && typeof parsed.quizSrs === 'object' ? parsed.quizSrs : {}
       };
     } catch (e) {
-      return { masteredCards: {}, wrongQuizIds: [], quizBest: {} };
+      return empty;
     }
   }
 
@@ -182,6 +191,8 @@
         masteredCards: store.masteredCards,
         wrongQuizIds: store.wrongQuizIds,
         quizBest: store.quizBest,
+        srsCards: store.srsCards || {},
+        quizSrs: store.quizSrs || {},
         updatedAt: new Date().toISOString()
       }));
     } catch (e) { /* storage disabled or full */ }
@@ -223,18 +234,20 @@
     // Flashcard state
     fcGroupId: 'all',
     fcUnmasteredOnly: false,
+    fcDueOnly: false,
     fcShuffledOrder: null, // array of card ids when shuffled
     cardIndex: 0,
     cardFlipped: false,
     // Quiz state
-    quizScope: 'all', // 'all' | 'wrong'
+    quizScope: 'sets', // 'sets' | 'all' | 'wrong'
+    activeSetId: 'set-u1',
     quizAnswers: {},
     quizResult: null,
-    store: { masteredCards: {}, wrongQuizIds: [], quizBest: {} }
+    store: { masteredCards: {}, wrongQuizIds: [], quizBest: {}, srsCards: {}, quizSrs: {} }
   };
 
   function getData() {
-    return rootObj.TA1_VOCAB_GRAMMAR_DATA || { units: [], grammar: [], vocabGroups: [], quizzes: [] };
+    return rootObj.TA1_VOCAB_GRAMMAR_DATA || { units: [], grammar: [], vocabGroups: [], quizzes: [], quizSets: [] };
   }
 
   function countAllCards(data) {
@@ -253,27 +266,59 @@
     return n;
   }
 
+  function countDueCards(data) {
+    var srs = getSrs();
+    if (!srs) return 0;
+    var n = 0;
+    var now = Date.now();
+    (data.vocabGroups || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) {
+        if (srs.isDue(state.store.srsCards[it.id], now)) n++;
+      });
+    });
+    return n;
+  }
+
   function updateHeaderStats() {
     var data = getData();
     var eye = document.getElementById('vg-eyebrow');
     if (eye) {
       var m = countMastered(data);
       var tot = countAllCards(data);
+      var dueN = countDueCards(data);
       var wrongN = state.store.wrongQuizIds.length;
-      eye.textContent = 'Unit 1–4 · ' + m + '/' + tot + ' từ đã thuộc · ' + wrongN + ' câu sai cần ôn';
+      eye.textContent = 'Unit 1–4 · ' + m + '/' + tot + ' từ đã thuộc · ' + dueN + ' thẻ đến hạn SM-2 · ' + wrongN + ' câu sai';
     }
     var wrongTab = document.getElementById('vg-tab-quiz');
     if (wrongTab) {
       wrongTab.textContent = state.store.wrongQuizIds.length > 0
         ? 'Trắc nghiệm (' + state.store.wrongQuizIds.length + ' sai)'
-        : 'Trắc nghiệm & Câu sai';
+        : 'Trắc nghiệm & Bộ đề';
     }
   }
 
   function toggleMastered(cardId, silent) {
     var next = !state.store.masteredCards[cardId];
-    if (next) state.store.masteredCards[cardId] = true;
-    else delete state.store.masteredCards[cardId];
+    var srs = getSrs();
+    var now = Date.now();
+    if (next) {
+      state.store.masteredCards[cardId] = true;
+      if (srs) {
+        state.store.srsCards[cardId] = {
+          repetitions: 2,
+          interval: 6,
+          easeFactor: srs.DEFAULT_EF,
+          dueAt: now + 6 * srs.DAY_MS,
+          lapses: 0,
+          lastReviewedAt: now
+        };
+      }
+    } else {
+      delete state.store.masteredCards[cardId];
+      if (srs) {
+        state.store.srsCards[cardId] = srs.reviewCard(state.store.srsCards[cardId], 'again', now);
+      }
+    }
     saveStore(state.store);
     updateHeaderStats();
     if (!silent && window.TA1App) {
@@ -282,8 +327,25 @@
     return next;
   }
 
+  function rateFlashcard(cardId, rating) {
+    var srs = getSrs();
+    if (!srs) return null;
+    var nextRec = srs.reviewCard(state.store.srsCards[cardId], rating, Date.now());
+    state.store.srsCards[cardId] = nextRec;
+    if (srs.isMastered(nextRec)) {
+      state.store.masteredCards[cardId] = true;
+    } else if (rating === 'again') {
+      delete state.store.masteredCards[cardId];
+    }
+    saveStore(state.store);
+    updateHeaderStats();
+    return nextRec;
+  }
+
   function getDeck(filtered) {
     var cards = filtered.flashcards.slice();
+    var srs = getSrs();
+    var now = Date.now();
     if (state.fcGroupId !== 'all') {
       var groupExists = filtered.vocabGroups.some(function (g) { return g.id === state.fcGroupId; });
       if (groupExists) {
@@ -295,6 +357,9 @@
     if (state.fcUnmasteredOnly) {
       cards = cards.filter(function (c) { return !state.store.masteredCards[c.id]; });
     }
+    if (state.fcDueOnly && srs) {
+      cards = cards.filter(function (c) { return srs.isDue(state.store.srsCards[c.id], now); });
+    }
     if (Array.isArray(state.fcShuffledOrder) && state.fcShuffledOrder.length > 0) {
       var pos = {};
       state.fcShuffledOrder.forEach(function (id, i) { pos[id] = i; });
@@ -303,6 +368,8 @@
         var pb = pos[b.id] !== undefined ? pos[b.id] : 9999;
         return pa - pb;
       });
+    } else if (srs) {
+      cards = srs.sortCardsByPriority(cards, state.store.srsCards, now);
     }
     return cards;
   }
@@ -326,7 +393,7 @@
       '<div class="section-heading">' +
       '<span id="vg-eyebrow" class="eyebrow">Unit 1–4</span>' +
       '<h1 class="section-title">Vocab &amp; Grammar</h1>' +
-      '<p class="section-deck">10 chuyên đề Ngữ pháp, 8 nhóm Từ vựng trọng tâm ENGL112 kèm Khung Mẫu Đặt Câu, Flashcard lật mặt và bài tập trắc nghiệm tự lưu câu sai.</p>' +
+      '<p class="section-deck">10 chuyên đề Ngữ pháp, 8 nhóm Từ vựng trọng tâm ENGL112 kèm Flashcard lặp lại ngắt quãng SM-2 và kho 100 câu trắc nghiệm (6 bộ đề luyện tập).</p>' +
       '</div>' +
       '<div class="vg-controls">' +
       '<div class="filter-row" role="group" aria-label="Lọc theo Unit" style="margin-bottom:0">' +
@@ -565,12 +632,35 @@
     if (deck.length > 0 && state.cardIndex >= deck.length) state.cardIndex = deck.length - 1;
     if (state.cardIndex < 0) state.cardIndex = 0;
 
+    var srs = getSrs();
+    var now = Date.now();
+    var scopeCards = state.fcGroupId !== 'all'
+      ? filtered.flashcards.filter(function (c) { return c.groupId === state.fcGroupId; })
+      : filtered.flashcards;
+    var srsDueCount = 0;
+    var srsNewCount = 0;
+    var srsStrongCount = 0;
+    scopeCards.forEach(function (c) {
+      var rec = state.store.srsCards[c.id];
+      if (!rec || !rec.lastReviewedAt) srsNewCount++;
+      else {
+        if (srs && srs.isDue(rec, now)) srsDueCount++;
+        if (srs && srs.isMastered(rec)) srsStrongCount++;
+      }
+    });
+
     var masteredInDeck = deck.filter(function (c) { return Boolean(state.store.masteredCards[c.id]); }).length;
 
     var toolbarHtml =
       '<div class="vg-fc-groups filter-row" role="group" aria-label="Chọn nhóm từ flashcard">' + groupBtns + '</div>' +
+      '<div class="vg-srs-summary" role="status">' +
+      '<span><strong>Đến hạn ôn:</strong> ' + srsDueCount + '</span>' +
+      '<span><strong>Mới:</strong> ' + srsNewCount + '</span>' +
+      '<span><strong>Vững (SM-2):</strong> ' + srsStrongCount + '/' + scopeCards.length + '</span>' +
+      '</div>' +
       '<div class="vg-fc-bar">' +
       '<div class="vg-fc-toggles">' +
+      '<button id="vg-fc-due" type="button" class="spk-mini-btn" aria-pressed="' + String(state.fcDueOnly) + '">Chỉ thẻ đến hạn (SM-2)</button>' +
       '<button id="vg-fc-unmastered" type="button" class="spk-mini-btn" aria-pressed="' + String(state.fcUnmasteredOnly) + '">Chỉ thẻ chưa thuộc</button>' +
       '<button id="vg-fc-shuffle" type="button" class="spk-mini-btn" aria-pressed="' + String(Boolean(state.fcShuffledOrder)) + '">' + (state.fcShuffledOrder ? 'Bỏ xáo trộn' : 'Xáo trộn') + '</button>' +
       '</div>' +
@@ -578,12 +668,15 @@
       '</div>';
 
     if (!deck.length) {
+      var emptyMsg = state.fcDueOnly
+        ? 'Bạn đã hoàn thành hết thẻ đến hạn SM-2 trong phạm vi này.'
+        : (state.fcUnmasteredOnly
+          ? 'Tuyệt vời! Bạn đã thuộc hết các thẻ trong bộ lọc hiện tại.'
+          : 'Không có thẻ từ vựng nào khớp với từ khóa hiện tại.');
       container.innerHTML = toolbarHtml +
         '<div class="vg-empty">' +
-        '<p>' + (state.fcUnmasteredOnly
-          ? 'Tuyệt vời! Bạn đã thuộc hết các thẻ trong bộ lọc hiện tại.'
-          : 'Không có thẻ từ vựng nào khớp với từ khóa hiện tại.') + '</p>' +
-        (state.fcUnmasteredOnly
+        '<p>' + emptyMsg + '</p>' +
+        ((state.fcUnmasteredOnly || state.fcDueOnly)
           ? '<button id="vg-fc-show-all" type="button" class="btn-secondary">Hiện lại toàn bộ thẻ</button>'
           : '') +
         '</div>';
@@ -592,6 +685,7 @@
       if (showAllBtn) {
         showAllBtn.addEventListener('click', function () {
           state.fcUnmasteredOnly = false;
+          state.fcDueOnly = false;
           state.cardIndex = 0;
           renderContent();
         });
@@ -601,6 +695,18 @@
 
     var card = deck[state.cardIndex];
     var isMastered = Boolean(state.store.masteredCards[card.id]);
+    var curRec = state.store.srsCards[card.id] || null;
+    var preview = srs ? srs.previewIntervals(curRec, now) : { again: 'Hôm nay', hard: '1 ngày', good: '1 ngày', easy: '4 ngày' };
+
+    var srsRowHtml = srs
+      ? '<div class="vg-srs-row" role="group" aria-label="Đánh giá mức nhớ SM-2">' +
+        '<button type="button" class="vg-srs-btn is-again" data-srs-rate="again"><span>1. Quên</span><small>' + esc(preview.again) + '</small></button>' +
+        '<button type="button" class="vg-srs-btn is-hard" data-srs-rate="hard"><span>2. Khó</span><small>' + esc(preview.hard) + '</small></button>' +
+        '<button type="button" class="vg-srs-btn is-good" data-srs-rate="good"><span>3. Tốt</span><small>' + esc(preview.good) + '</small></button>' +
+        '<button type="button" class="vg-srs-btn is-easy" data-srs-rate="easy"><span>4. Dễ</span><small>' + esc(preview.easy) + '</small></button>' +
+        '</div>' +
+        '<p class="vg-srs-hint">Lật thẻ rồi bấm 1–4 (hoặc chọn nút bên trên) để SM-2 tự hẹn ngày ôn lại.</p>'
+      : '';
 
     container.innerHTML = toolbarHtml +
       '<div class="vg-fc-stage">' +
@@ -608,7 +714,7 @@
       '<div class="vg-fc-face vg-fc-front">' +
       '<div class="vg-fc-meta">' +
       '<span class="tag">Unit ' + card.unit + ' · ' + esc(card.groupCode) + '</span>' +
-      (isMastered ? '<span class="score-pill is-done">Đã thuộc</span>' : '<span class="score-pill">Chưa thuộc</span>') +
+      (isMastered ? '<span class="score-pill is-done">Vững</span>' : '<span class="score-pill">' + (curRec && curRec.lastReviewedAt ? 'Ôn lại' : 'Mới') + '</span>') +
       '</div>' +
       '<div class="vg-fc-term">' + esc(card.term) + '</div>' +
       '<div class="vg-fc-ipa">' + esc(card.ipa) + ' · <span class="vg-fc-pos">' + esc(card.pos) + '</span></div>' +
@@ -627,11 +733,11 @@
       '<p class="vg-fc-hint">Chạm vào thẻ để quay lại mặt tiếng Anh</p>' +
       '</div>' +
       '</div>' +
+      srsRowHtml +
       '<div class="vg-fc-controls">' +
       '<button id="vg-fc-prev" type="button" class="btn-secondary"' + (deck.length <= 1 ? ' disabled' : '') + '>Thẻ trước</button>' +
       '<button id="vg-fc-speak" type="button" class="btn-link-open">Nghe</button>' +
       '<button id="vg-fc-flip" type="button" class="btn-link-open">Lật mặt</button>' +
-      '<button id="vg-fc-mark" type="button" class="btn-link-open vg-master-btn' + (isMastered ? ' is-done' : '') + '" aria-pressed="' + String(isMastered) + '">' + (isMastered ? 'Cần ôn lại' : 'Đã thuộc') + '</button>' +
       '<button id="vg-fc-next" type="button" class="btn-secondary"' + (deck.length <= 1 ? ' disabled' : '') + '>Thẻ tiếp</button>' +
       '</div>' +
       '</div>';
@@ -643,6 +749,25 @@
       state.cardFlipped = !state.cardFlipped;
       cardEl.classList.toggle('is-flipped', state.cardFlipped);
       cardEl.setAttribute('aria-pressed', String(state.cardFlipped));
+    }
+
+    function applyRating(rating) {
+      var rec = rateFlashcard(card.id, rating);
+      if (!rec) return;
+      var labelMap = { again: 'Quên', hard: 'Khó', good: 'Tốt', easy: 'Dễ' };
+      var ivLabel = srs.formatIntervalVi(rec.interval);
+      if (window.TA1App) {
+        window.TA1App.toast(labelMap[rating] + ' · hẹn ôn lại: ' + ivLabel, { type: rating === 'again' ? 'info' : 'ok' });
+      }
+      state.cardFlipped = false;
+      if (rating === 'again') {
+        state.cardIndex = deck.length > 1 ? Math.min(state.cardIndex, deck.length - 1) : 0;
+      } else if (!state.fcDueOnly && !state.fcUnmasteredOnly) {
+        state.cardIndex = (state.cardIndex + 1) % deck.length;
+      } else {
+        state.cardIndex = 0;
+      }
+      renderContent();
     }
 
     cardEl.addEventListener('click', doFlip);
@@ -666,10 +791,13 @@
       state.cardFlipped = false;
       renderContent();
     });
-    document.getElementById('vg-fc-mark').addEventListener('click', function () {
-      toggleMastered(card.id, false);
-      renderContent();
+    container.querySelectorAll('[data-srs-rate]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyRating(btn.dataset.srsRate);
+      });
     });
+
+    state._activeApplyRating = applyRating;
   }
 
   function bindFlashcardToolbar(container, deck) {
@@ -681,6 +809,15 @@
         renderContent();
       });
     });
+    var dueBtn = document.getElementById('vg-fc-due');
+    if (dueBtn) {
+      dueBtn.addEventListener('click', function () {
+        state.fcDueOnly = !state.fcDueOnly;
+        state.cardIndex = 0;
+        state.cardFlipped = false;
+        renderContent();
+      });
+    }
     var unmBtn = document.getElementById('vg-fc-unmastered');
     if (unmBtn) {
       unmBtn.addEventListener('click', function () {
@@ -695,7 +832,7 @@
       shufBtn.addEventListener('click', function () {
         if (state.fcShuffledOrder) {
           state.fcShuffledOrder = null;
-          window.TA1App.toast('Đã quay về thứ tự gốc', { type: 'info' });
+          window.TA1App.toast('Đã quay về thứ tự ưu tiên SM-2', { type: 'info' });
         } else {
           state.fcShuffledOrder = shuffleArray(deck.map(function (c) { return c.id; }));
           window.TA1App.toast('Đã xáo trộn bộ thẻ', { type: 'info' });
@@ -707,22 +844,60 @@
     }
   }
 
-  /* ===== Mode 3: Quiz & Wrong List ===== */
+  /* ===== Mode 3: Quiz Sets, All Questions & Wrong/SRS ===== */
   function renderQuiz(container, filtered) {
     var esc = window.TA1App.escapeHtml;
+    var data = getData();
+    var quizSets = data.quizSets || [];
+    var qById = {};
+    (data.quizzes || []).forEach(function (q) { qById[q.id] = q; });
     var wrongMap = {};
     state.store.wrongQuizIds.forEach(function (id) { wrongMap[id] = true; });
+    var srs = getSrs();
+
     var allQs = filtered.quizzes;
     var wrongQs = allQs.filter(function (q) { return Boolean(wrongMap[q.id]); });
-    var activeQs = state.quizScope === 'wrong' ? wrongQs : allQs;
+    if (srs && wrongQs.length > 1) {
+      wrongQs = srs.sortCardsByPriority(wrongQs, state.store.quizSrs, Date.now());
+    }
+
+    var activeSet = quizSets.find(function (s) { return s.id === state.activeSetId; }) || quizSets[0] || null;
+    var setQs = activeSet
+      ? activeSet.questionIds.map(function (id) { return qById[id]; }).filter(Boolean)
+      : [];
+
+    var activeQs = state.quizScope === 'wrong'
+      ? wrongQs
+      : (state.quizScope === 'sets' ? setQs : allQs);
+
+    var setsGridHtml = '';
+    if (state.quizScope === 'sets' && quizSets.length) {
+      setsGridHtml =
+        '<div class="vg-set-grid" role="group" aria-label="Chọn 1 trong 6 bộ đề luyện tập">' +
+        quizSets.map(function (s) {
+          var isSel = activeSet && activeSet.id === s.id;
+          var best = state.store.quizBest['set:' + s.id];
+          var bestTxt = best ? (best.correct + '/' + best.total) : 'Chưa làm';
+          return (
+            '<button type="button" class="vg-set-btn' + (isSel ? ' is-active' : '') + '" data-vg-set="' + esc(s.id) + '" aria-pressed="' + String(isSel) + '">' +
+            '<div class="vg-set-head"><span class="tag">' + esc(s.code) + '</span><span class="score-pill' + (best ? ' is-done' : '') + '">' + esc(bestTxt) + '</span></div>' +
+            '<strong class="vg-set-title">' + esc(s.title) + '</strong>' +
+            '<span class="vg-set-desc">' + esc(s.desc) + '</span>' +
+            '</button>'
+          );
+        }).join('') +
+        '</div>';
+    }
 
     var scopeBar =
       '<div class="vg-quiz-bar">' +
       '<div class="filter-row" role="group" aria-label="Chọn bộ câu hỏi" style="margin-bottom:0">' +
+      '<button type="button" class="filter-btn" data-vg-qscope="sets" aria-pressed="' + (state.quizScope === 'sets') + '">6 Bộ đề (' + quizSets.length + ')</button>' +
+      '<button type="button" class="filter-btn" data-vg-qscope="wrong" aria-pressed="' + (state.quizScope === 'wrong') + '">Câu sai / SRS (' + wrongQs.length + ')</button>' +
       '<button type="button" class="filter-btn" data-vg-qscope="all" aria-pressed="' + (state.quizScope === 'all') + '">Tất cả câu (' + allQs.length + ')</button>' +
-      '<button type="button" class="filter-btn" data-vg-qscope="wrong" aria-pressed="' + (state.quizScope === 'wrong') + '">Chỉ câu làm sai (' + wrongQs.length + ')</button>' +
       '</div>' +
-      '</div>';
+      '</div>' +
+      setsGridHtml;
 
     if (!activeQs.length) {
       container.innerHTML = scopeBar +
@@ -731,14 +906,14 @@
           ? 'Bạn không có câu nào làm sai trong phạm vi đang lọc. Tiếp tục phát huy!'
           : 'Không tìm thấy câu hỏi nào khớp với từ khóa hiện tại.') + '</p>' +
         (state.quizScope === 'wrong'
-          ? '<button id="vg-q-back-all" type="button" class="btn-secondary">Quay về Tất cả câu</button>'
+          ? '<button id="vg-q-back-all" type="button" class="btn-secondary">Quay về 6 Bộ đề</button>'
           : '') +
         '</div>';
       bindQuizScope(container);
       var backBtn = document.getElementById('vg-q-back-all');
       if (backBtn) {
         backBtn.addEventListener('click', function () {
-          state.quizScope = 'all';
+          state.quizScope = 'sets';
           state.quizResult = null;
           renderContent();
         });
@@ -845,7 +1020,17 @@
       var res = gradeQuiz(activeQs, state.quizAnswers, state.store.wrongQuizIds);
       state.quizResult = res;
       state.store.wrongQuizIds = res.nextWrongIds;
-      var bestKey = state.quizScope + ':' + state.unitFilter;
+      if (srs) {
+        var now = Date.now();
+        var nextQuizSrs = state.store.quizSrs;
+        res.details.forEach(function (d) {
+          nextQuizSrs = srs.recordQuizOutcome(nextQuizSrs, d.id, d.isCorrect, now);
+        });
+        state.store.quizSrs = nextQuizSrs;
+      }
+      var bestKey = state.quizScope === 'sets' && activeSet
+        ? ('set:' + activeSet.id)
+        : (state.quizScope + ':' + state.unitFilter);
       var prevBest = state.store.quizBest[bestKey];
       if (!prevBest || res.correct > prevBest.correct || prevBest.total !== res.total) {
         state.store.quizBest[bestKey] = { correct: res.correct, total: res.total };
@@ -894,6 +1079,16 @@
         renderContent();
       });
     });
+    container.querySelectorAll('[data-vg-set]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.dataset.vgSet;
+        if (state.activeSetId === next && state.quizScope === 'sets') return;
+        state.activeSetId = next;
+        state.quizScope = 'sets';
+        state.quizResult = null;
+        renderContent();
+      });
+    });
   }
 
   /* ===== Main Content Dispatcher ===== */
@@ -923,6 +1118,18 @@
       state.store = loadStore();
       renderShell();
       renderContent();
+      document.addEventListener('keydown', function (e) {
+        if (state.mode !== 'flashcard' || !state.cardFlipped || typeof state._activeApplyRating !== 'function') return;
+        var panel = document.getElementById('panel-vocab');
+        if (!panel || panel.hidden) return;
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+        var keyMap = { '1': 'again', '2': 'hard', '3': 'good', '4': 'easy' };
+        if (keyMap[e.key]) {
+          e.preventDefault();
+          state._activeApplyRating(keyMap[e.key]);
+        }
+      });
     }
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', boot);
