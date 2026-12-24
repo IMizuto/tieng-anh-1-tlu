@@ -19,7 +19,7 @@
   }
 
   function encodeAssetPath(relPath) {
-    return '/' + String(relPath || '')
+    return '../' + String(relPath || '')
       .replace(/^\/+/, '')
       .split('/')
       .map(encodeURIComponent)

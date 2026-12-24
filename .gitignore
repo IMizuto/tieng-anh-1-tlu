@@ -2,8 +2,12 @@
 /compact pfs class audio cd/
 /Compact workbook CD/
 /Listening File - Supplementary Materials/
-/ÔN TẬP THI/
 /ĐÁP ÁN TÀI LIỆU BỔ TRỢ/
+
+# Chỉ mở đúng 2 thư mục audio 10 đề KET gốc cho bản Web; giữ chặn toàn bộ PDF/DOC/đáp án
+/ÔN TẬP THI/*
+!/ÔN TẬP THI/CD _ Ket 5 - Gửi SV/
+!/ÔN TẬP THI/CD _ Ket for School Trainer (Test 1,2,3,4,5,6) - Gửi SV/
 
 # Tệp nén, media và tài liệu bản quyền / nặng
 *.zip
@@ -14,8 +18,11 @@
 *.doc
 *.docx
 
-# Dữ liệu trích xuất cục bộ, tệp tạm & biến môi trường
-/app/assets/extracted/
+# Cho phép đúng 30 file MP3 của 10 đề KET gốc cho GitHub Pages
+!/ÔN TẬP THI/CD _ Ket 5 - Gửi SV/*.mp3
+!/ÔN TẬP THI/CD _ Ket for School Trainer (Test 1,2,3,4,5,6) - Gửi SV/*.mp3
+
+# Tệp tạm & biến môi trường (giữ 40 ảnh WebP đề KET trong /app/assets/extracted/ cho Web)
 /scratch/
 .env
 .env.*
