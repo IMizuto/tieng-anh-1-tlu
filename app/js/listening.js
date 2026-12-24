@@ -1,12 +1,14 @@
-/* Mô-đun Listening (10 đề KET gốc: Part 1 + Part 4 + Part 5 = 150 câu)
- * Lưu trữ cục bộ Zero-PII tại localStorage['ta1_listening_v1'].
- * Export normalizeAnswer & gradeFillAnswer trên window.TA1Listening để test Node.js.
+/* Mô-đun Listening (10 đề KET gốc + 17 bài bổ trợ U1–U4 + 4 audio Workbook U1–U4)
+ * Lưu trữ cục bộ Zero-PII tại localStorage['ta1_listening_v1'] và localStorage['ta1_listening_supp_v1'].
+ * Export normalizeAnswer, gradeFillAnswer & gradeSuppItem trên (window|globalThis).TA1Listening để test Node.js.
  */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'ta1_listening_v1';
-  var SPEEDS = [0.85, 1, 1.15];
+  var SUPP_STORAGE_KEY = 'ta1_listening_supp_v1';
+  var SPEEDS = [0.75, 0.85, 1, 1.15, 1.25];
+  var rootObj = typeof window !== 'undefined' ? window : globalThis;
 
   /* ===== Grading Logic (pure, Node-testable) ===== */
   function normalizeAnswer(raw, kind) {
@@ -59,6 +61,13 @@
         .trim();
     }
 
+    if (kind === 'sentence') {
+      return s
+        .replace(/[?!.,;:]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     return s;
   }
 
@@ -75,41 +84,100 @@
     return false;
   }
 
+  function gradeSuppItem(item, ansMap) {
+    var correct = 0;
+    var total = 0;
+    var map = ansMap && typeof ansMap === 'object' ? ansMap : {};
+    var sections = (item && Array.isArray(item.sections)) ? item.sections : [];
+    sections.forEach(function (sec) {
+      var qs = Array.isArray(sec.questions) ? sec.questions : [];
+      qs.forEach(function (q) {
+        total++;
+        var val = map[q.num];
+        if (q.type === 'choice') {
+          if (String(val || '').trim().toLowerCase() === String(q.answer || '').trim().toLowerCase()) {
+            correct++;
+          }
+        } else if (gradeFillAnswer(val, q)) {
+          correct++;
+        }
+      });
+    });
+    return { correct: correct, total: total };
+  }
+
   /* ===== Storage ===== */
-  function loadProgress() {
+  function loadJsonKey(key) {
     if (typeof localStorage === 'undefined') return {};
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(key);
       var parsed = raw ? JSON.parse(raw) : {};
-      return parsed && typeof parsed === 'object' ? parsed : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     } catch (e) {
       return {};
     }
   }
 
-  function saveProgress(data) {
+  function saveJsonKey(key, data) {
     if (typeof localStorage === 'undefined') return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(key, JSON.stringify(data));
     } catch (e) { /* storage disabled or full */ }
+  }
+
+  function loadProgress() {
+    return loadJsonKey(STORAGE_KEY);
+  }
+
+  function saveProgress(data) {
+    saveJsonKey(STORAGE_KEY, data);
+  }
+
+  function loadSuppProgress() {
+    return loadJsonKey(SUPP_STORAGE_KEY);
+  }
+
+  function saveSuppProgress(data) {
+    saveJsonKey(SUPP_STORAGE_KEY, data);
   }
 
   /* ===== Browser State ===== */
   var state = {
+    mode: 'ket',
     filter: 'all',
+    suppUnit: 'all',
     activeTestId: null,
+    activeSuppId: null,
     activePart: 'part1',
     answers: {},
+    suppAnswers: {},
     submitted: false,
+    suppSubmitted: false,
     showKeys: true,
+    suppShowKeys: true,
     showInlineSheet: false,
     audioError: false,
-    speedIdx: 1,
-    progress: {}
+    speedIdx: 2,
+    loopA: null,
+    loopB: null,
+    progress: {},
+    suppProgress: {}
   };
 
   function getData() {
-    return window.TA1_LISTENING_DATA || { templates: [], tests: [] };
+    return rootObj.TA1_LISTENING_DATA || { templates: [], tests: [] };
+  }
+
+  function getSuppData() {
+    return rootObj.TA1_LISTENING_SUPP_DATA || { activeTemplate: '', items: [] };
+  }
+
+  function getSuppItem(id) {
+    var items = getSuppData().items;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) return items[i];
+    }
+    return null;
   }
 
   function getTest(id) {
@@ -185,8 +253,20 @@
       label: document.getElementById('dock-label'),
       time: document.getElementById('dock-time'),
       seek: document.getElementById('dock-seek'),
+      ab: document.getElementById('dock-ab'),
       speed: document.getElementById('dock-speed')
     };
+  }
+
+  function clearAbLoop() {
+    state.loopA = null;
+    state.loopB = null;
+    var abBtn = document.getElementById('dock-ab');
+    if (abBtn) {
+      abBtn.dataset.ab = 'off';
+      abBtn.textContent = 'A–B';
+      abBtn.setAttribute('aria-label', 'Đặt điểm lặp đoạn A-B');
+    }
   }
 
   function setPlayIcon(playing) {
@@ -204,27 +284,27 @@
   function hideAudioDock() {
     var els = getDockEls();
     if (els.audio) els.audio.pause();
+    clearAbLoop();
     if (els.dock) els.dock.hidden = true;
     document.body.classList.remove('has-audio-dock');
     setPlayIcon(false);
   }
 
-  function loadPartAudio(test, partKey) {
+  function loadAudioSource(label, relAudioPath) {
     var els = getDockEls();
     if (!els.dock || !els.audio || !window.TA1App) return;
-    var part = test[partKey];
-    var partLabel = partKey === 'part1' ? 'Part 1 (Q1–5)' : (partKey === 'part4' ? 'Part 4 (Q16–20)' : 'Part 5 (Q21–25)');
-    var src = window.TA1App.encodeAssetPath(part.audio);
+    var src = window.TA1App.encodeAssetPath(relAudioPath);
 
     state.audioError = false;
     updateAudioErrorBanner();
 
     els.dock.hidden = false;
     document.body.classList.add('has-audio-dock');
-    if (els.label) els.label.textContent = test.title + ' · ' + partLabel;
+    if (els.label) els.label.textContent = label;
 
     if (els.audio.dataset.src !== src) {
       els.audio.pause();
+      clearAbLoop();
       els.audio.dataset.src = src;
       els.audio.src = src;
       els.audio.playbackRate = SPEEDS[state.speedIdx];
@@ -233,6 +313,12 @@
       setPlayIcon(false);
       els.audio.load();
     }
+  }
+
+  function loadPartAudio(test, partKey) {
+    var part = test[partKey];
+    var partLabel = partKey === 'part1' ? 'Part 1 (Q1–5)' : (partKey === 'part4' ? 'Part 4 (Q16–20)' : 'Part 5 (Q21–25)');
+    loadAudioSource(test.title + ' · ' + partLabel, part.audio);
   }
 
   function updateAudioErrorBanner() {
@@ -276,6 +362,33 @@
       els.speed.textContent = spd + 'x';
     });
 
+    if (els.ab) {
+      els.ab.addEventListener('click', function () {
+        var cur = els.audio.currentTime || 0;
+        if (state.loopA === null) {
+          state.loopA = cur;
+          state.loopB = null;
+          els.ab.dataset.ab = 'a';
+          els.ab.textContent = 'A ' + formatTime(cur);
+          els.ab.setAttribute('aria-label', 'Đã đặt điểm A, bấm tiếp để đặt điểm B');
+        } else if (state.loopB === null) {
+          if (cur <= state.loopA + 0.5) {
+            if (window.TA1App) window.TA1App.toast('Hãy đặt điểm B sau điểm A ít nhất 1 giây.', { type: 'info' });
+            return;
+          }
+          state.loopB = cur;
+          els.ab.dataset.ab = 'active';
+          els.ab.textContent = 'A↔B';
+          els.ab.setAttribute('aria-label', 'Đang lặp đoạn A-B, bấm để tắt lặp');
+          els.audio.currentTime = state.loopA;
+          var p = els.audio.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } else {
+          clearAbLoop();
+        }
+      });
+    }
+
     els.seek.addEventListener('input', function () {
       if (!Number.isFinite(els.audio.duration) || els.audio.duration <= 0) return;
       els.audio.currentTime = (parseFloat(els.seek.value) / 100) * els.audio.duration;
@@ -290,6 +403,9 @@
       if (els.time) els.time.textContent = formatTime(els.audio.currentTime) + ' / ' + formatTime(els.audio.duration);
     });
     els.audio.addEventListener('timeupdate', function () {
+      if (state.loopA !== null && state.loopB !== null && els.audio.currentTime >= state.loopB) {
+        els.audio.currentTime = state.loopA;
+      }
       var dur = els.audio.duration;
       if (Number.isFinite(dur) && dur > 0) {
         if (els.seek) els.seek.value = String((els.audio.currentTime / dur) * 100);
@@ -356,11 +472,165 @@
     );
   }
 
-  /* ===== Render List View ===== */
+  /* ===== Mode Switcher & Render List View ===== */
+  function renderModeSwitchHtml() {
+    var modes = [
+      { id: 'ket', label: '10 đề KET' },
+      { id: 'supp', label: '17 bài bổ trợ U1–U4' },
+      { id: 'workbook', label: '4 bài Workbook U1–U4' }
+    ];
+    return (
+      '<div class="mode-switch" role="tablist" aria-label="Chọn nguồn bài nghe">' +
+      modes.map(function (m) {
+        return '<button type="button" class="mode-btn" role="tab" data-listen-mode="' + m.id + '" aria-selected="' + (state.mode === m.id) + '">' + m.label + '</button>';
+      }).join('') +
+      '</div>'
+    );
+  }
+
+  function bindModeSwitch(root) {
+    root.querySelectorAll('[data-listen-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.mode === btn.dataset.listenMode) return;
+        state.mode = btn.dataset.listenMode;
+        state.activeTestId = null;
+        state.activeSuppId = null;
+        renderListView();
+      });
+    });
+  }
+
+  function renderSuppListView(root) {
+    var esc = window.TA1App.escapeHtml;
+    var allItems = getSuppData().items.filter(function (it) {
+      return it.group === state.mode;
+    });
+    var doneCount = 0;
+    var nextItem = allItems[0];
+    var foundNext = false;
+
+    allItems.forEach(function (it) {
+      var p = state.suppProgress[it.id];
+      var done = Boolean(p && (it.hasKey ? typeof p.bestScore === 'number' : p.completed));
+      if (done) doneCount++;
+      else if (!foundNext) {
+        nextItem = it;
+        foundNext = true;
+      }
+    });
+
+    var filtered = allItems.filter(function (it) {
+      return state.mode !== 'supp' || state.suppUnit === 'all' || it.unit === Number(state.suppUnit);
+    });
+
+    var keyCount = allItems.filter(function (it) { return it.hasKey; }).length;
+    var rowsHtml = filtered.map(function (it) {
+      var p = state.suppProgress[it.id] || {};
+      var badge = it.hasKey ? 'KEY + Script' : 'Nghe chủ động';
+      var statusText = 'Chưa luyện';
+      var isDone = false;
+      if (it.hasKey && typeof p.bestScore === 'number') {
+        statusText = p.bestScore + '/' + p.total + ' câu';
+        isDone = true;
+      } else if (!it.hasKey && p.completed) {
+        statusText = 'Đã luyện';
+        isDone = true;
+      } else if (!it.hasKey && typeof p.notes === 'string' && p.notes.trim().length > 0) {
+        statusText = 'Có ghi chú';
+      }
+      return (
+        '<li class="test-row">' +
+        '<span class="test-code">' + esc(it.code) + '</span>' +
+        '<div class="test-info">' +
+        '<button type="button" class="test-title-btn" data-open-supp="' + esc(it.id) + '">' + esc(it.title) + '</button>' +
+        '<p class="test-sub">' + esc(it.subtitle) + '</p>' +
+        '</div>' +
+        '<div class="test-meta">' +
+        '<span class="tag">' + badge + '</span>' +
+        '<span class="score-pill' + (isDone ? ' is-done' : '') + '">' + esc(statusText) + '</span>' +
+        '<button type="button" class="btn-link-open" data-open-supp="' + esc(it.id) + '">' + (isDone ? 'Mở lại' : 'Luyện nghe') + '</button>' +
+        '</div>' +
+        '</li>'
+      );
+    }).join('');
+
+    var unitFilterHtml = '';
+    if (state.mode === 'supp') {
+      unitFilterHtml =
+        '<div class="filter-row" role="group" aria-label="Lọc bài nghe bổ trợ theo Unit">' +
+        '<button type="button" class="filter-btn" data-supp-unit="all" aria-pressed="' + (state.suppUnit === 'all') + '">Tất cả (17)</button>' +
+        '<button type="button" class="filter-btn" data-supp-unit="1" aria-pressed="' + (String(state.suppUnit) === '1') + '">Unit 1 (7)</button>' +
+        '<button type="button" class="filter-btn" data-supp-unit="2" aria-pressed="' + (String(state.suppUnit) === '2') + '">Unit 2 (2)</button>' +
+        '<button type="button" class="filter-btn" data-supp-unit="3" aria-pressed="' + (String(state.suppUnit) === '3') + '">Unit 3 (5)</button>' +
+        '<button type="button" class="filter-btn" data-supp-unit="4" aria-pressed="' + (String(state.suppUnit) === '4') + '">Unit 4 (3)</button>' +
+        '</div>';
+    }
+
+    var isSupp = state.mode === 'supp';
+    var eyebrow = isSupp ? 'Tài liệu bổ trợ · Compact PET U1–U4' : 'Sách bài tập · Compact Workbook CD U1–U4';
+    var deck = isSupp
+      ? 'Unit 1–2 có KEY và Tapescript gốc từ PDF. Unit 3–4 chưa có KEY PDF gốc trên đĩa nên dùng chế độ nghe chủ động (tốc độ 0.75x–1.25x, lặp đoạn A–B và ghi chú tự lưu).'
+      : '4 file audio Unit 1–4 từ Compact Workbook CD dùng chế độ nghe chủ động với lặp đoạn A–B, tốc độ 0.75x–1.25x và ghi chú tự kiểm tra.';
+    var ctaLabel = nextItem ? ('Mở ' + nextItem.code) : 'Mở bài đầu tiên';
+
+    root.innerHTML =
+      '<div class="section-heading">' +
+      '<span class="eyebrow">' + esc(eyebrow) + '</span>' +
+      '<h1 class="section-title">Listening</h1>' +
+      '<p class="section-deck">' + esc(deck) + '</p>' +
+      '</div>' +
+      renderModeSwitchHtml() +
+      '<div class="sunburst-band">' +
+      '<div>' +
+      '<div class="sunburst-stats">' +
+      '<div class="stat-block"><span class="stat-figure">' + doneCount + '/' + allItems.length + '</span><span class="stat-label">Bài đã luyện</span></div>' +
+      '<div class="stat-block"><span class="stat-figure">' + keyCount + '/' + allItems.length + '</span><span class="stat-label">Có KEY PDF gốc</span></div>' +
+      '</div>' +
+      '<p class="sunburst-note">Lưu ý: nhóm audio bổ trợ &amp; Workbook cần chạy cục bộ qua <code>.\\serve.ps1</code> (không đẩy lên GitHub Pages).</p>' +
+      '</div>' +
+      '<div class="sunburst-cta">' +
+      renderMagneticBtn('btn-next-supp', ctaLabel, 'Đang mở bài', true) +
+      '</div>' +
+      '</div>' +
+      unitFilterHtml +
+      '<ul class="test-list">' + rowsHtml + '</ul>' +
+      renderTemplateBoxHtml(false);
+
+    bindModeSwitch(root);
+
+    root.querySelectorAll('[data-supp-unit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.suppUnit = btn.dataset.suppUnit;
+        renderListView();
+      });
+    });
+
+    root.querySelectorAll('[data-open-supp]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openSuppItem(btn.dataset.openSupp);
+      });
+    });
+
+    var nextBtn = document.getElementById('btn-next-supp');
+    if (nextBtn && nextItem) {
+      nextBtn.addEventListener('click', function () {
+        openSuppItem(nextItem.id);
+      });
+    }
+
+    root.querySelectorAll('[data-u002]').forEach(window.TA1App.bindMagneticButton);
+    root.querySelectorAll('[data-u044]').forEach(window.TA1App.initAccordion);
+  }
+
   function renderListView() {
     var root = document.getElementById('listening-root');
     if (!root) return;
     hideAudioDock();
+
+    if (state.mode !== 'ket') {
+      renderSuppListView(root);
+      return;
+    }
 
     var esc = window.TA1App.escapeHtml;
     var tests = getData().tests;
@@ -416,6 +686,7 @@
       '<h1 class="section-title">Listening</h1>' +
       '<p class="section-deck">Luyện trọn bộ 10 đề từ tài liệu gốc (KET 5 Test 1–4 và KET for Schools Trainer Test 1–6). Mỗi đề gồm Part 1, Part 4 và Part 5 kèm thanh nghe nổi và mẫu cách ghi đáp án.</p>' +
       '</div>' +
+      renderModeSwitchHtml() +
       '<div class="sunburst-band">' +
       '<div>' +
       '<div class="sunburst-stats">' +
@@ -435,6 +706,8 @@
       '</div>' +
       '<ul class="test-list">' + rowsHtml + '</ul>' +
       renderTemplateBoxHtml(true);
+
+    bindModeSwitch(root);
 
     root.querySelectorAll('[data-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -458,6 +731,258 @@
 
     root.querySelectorAll('[data-u002]').forEach(window.TA1App.bindMagneticButton);
     root.querySelectorAll('[data-u044]').forEach(window.TA1App.initAccordion);
+  }
+
+  /* ===== Supplementary / Workbook Runner ===== */
+  function openSuppItem(id) {
+    var item = getSuppItem(id);
+    if (!item) return;
+    state.activeSuppId = item.id;
+    state.activeTestId = null;
+    var saved = state.suppProgress[item.id] || {};
+    state.suppAnswers = saved.lastAnswers && typeof saved.lastAnswers === 'object'
+      ? Object.assign({}, saved.lastAnswers)
+      : {};
+    state.suppSubmitted = item.hasKey && typeof saved.lastScore === 'number';
+    state.suppShowKeys = true;
+    renderSuppRunnerView();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function renderSuppRunnerView() {
+    var root = document.getElementById('listening-root');
+    var item = getSuppItem(state.activeSuppId);
+    if (!root || !item) {
+      renderListView();
+      return;
+    }
+
+    var esc = window.TA1App.escapeHtml;
+    var saved = state.suppProgress[item.id] || {};
+    var backLabel = item.group === 'supp' ? '← Quay lại 17 bài bổ trợ' : '← Quay lại 4 bài Workbook';
+    var badgeLabel = item.hasKey ? 'KEY + Tapescript gốc' : 'Nghe chủ động';
+    var noteHtml = item.note ? '<p class="part-note">' + esc(item.note) + '</p>' : '';
+
+    var bodyHtml = '';
+    if (item.hasKey) {
+      var scoreHtml = '';
+      if (state.suppSubmitted) {
+        var sc = gradeSuppItem(item, state.suppAnswers);
+        scoreHtml =
+          '<div class="score-summary" role="status">' +
+          '<div class="score-summary-head">' +
+          '<span class="score-big">Kết quả: ' + sc.correct + '/' + sc.total + ' câu đúng</span>' +
+          '<span class="score-ten">Quy đổi: ' + toTenScale(sc.correct, sc.total) + ' / 10 điểm</span>' +
+          '</div>' +
+          '</div>';
+      }
+
+      var sectionsHtml = (item.sections || []).map(function (sec) {
+        var rows = (sec.questions || []).map(function (q) {
+          var val = String(state.suppAnswers[q.num] || '');
+          var showFb = state.suppSubmitted && state.suppShowKeys;
+          if (q.type === 'choice') {
+            var isOk = val.trim().toLowerCase() === String(q.answer).toLowerCase();
+            var opts = q.options.map(function (opt) {
+              var sel = val.trim().toLowerCase() === String(opt).toLowerCase();
+              var keyCls = showFb && !isOk && String(opt).toLowerCase() === String(q.answer).toLowerCase() ? ' is-key' : '';
+              return (
+                '<label class="mcq-opt supp-opt' + (sel ? ' is-selected' : '') + keyCls + '">' +
+                '<input type="radio" name="supp-' + esc(q.num) + '" value="' + esc(opt) + '" data-supp-choice="' + esc(q.num) + '"' + (sel ? ' checked' : '') + '>' +
+                esc(opt) +
+                '</label>'
+              );
+            }).join('');
+            var fbC = showFb
+              ? '<div class="q-fb ' + (isOk ? 'is-ok' : 'is-bad') + '">' + (isOk ? 'Đúng' : 'Đáp án: ' + esc(q.answer)) + '</div>'
+              : '';
+            return (
+              '<div class="supp-q-row' + (showFb ? (isOk ? ' is-correct' : ' is-wrong') : '') + '">' +
+              '<div class="supp-q-prompt">' + esc(q.prompt) + '</div>' +
+              '<div class="supp-choice-group">' + opts + '</div>' +
+              fbC +
+              '</div>'
+            );
+          }
+
+          var okFill = gradeFillAnswer(val, q);
+          var fbF = showFb
+            ? '<div class="q-fb ' + (okFill ? 'is-ok' : 'is-bad') + '">' + (okFill ? 'Đúng — ' + esc(q.display) : 'Đáp án gốc: ' + esc(q.display)) + '</div>'
+            : '';
+          return (
+            '<div class="supp-q-row' + (showFb ? (okFill ? ' is-correct' : ' is-wrong') : '') + '">' +
+            '<label class="supp-q-prompt" for="supp-in-' + esc(q.num) + '">' + esc(q.prompt) + '</label>' +
+            '<input id="supp-in-' + esc(q.num) + '" class="fill-input" type="text" data-supp-fill="' + esc(q.num) + '" value="' + esc(val) + '" autocomplete="off" spellcheck="false" placeholder="Gõ câu trả lời...">' +
+            fbF +
+            '</div>'
+          );
+        }).join('');
+        return '<section class="supp-section"><h2 class="supp-section-title">' + esc(sec.title) + '</h2>' + rows + '</section>';
+      }).join('');
+
+      var tsHtml = item.tapescript
+        ? '<section class="template-box supp-ts-box" aria-label="Tapescript gốc">' +
+          '<div class="ux u044" data-u044>' +
+          '<div class="u044-it">' +
+          '<button class="u044-q" type="button" aria-expanded="false">' +
+          '<span class="u044-n">TS</span>' +
+          '<span class="u044-t">Tapescript gốc (trích từ KEY PDF)</span>' +
+          '<span class="u044-pm" aria-hidden="true"></span>' +
+          '</button>' +
+          '<div class="u044-body" role="region"><div><div class="u044-a">' +
+          '<pre class="tapescript-pre">' + esc(item.tapescript) + '</pre>' +
+          '</div></div></div>' +
+          '</div></div></section>'
+        : '';
+
+      bodyHtml =
+        scoreHtml +
+        sectionsHtml +
+        '<div class="runner-actions">' +
+        renderMagneticBtn('btn-submit-supp', 'Nộp & Chấm điểm', 'Đã chấm điểm', false) +
+        '<button id="btn-reset-supp" class="btn-secondary" type="button">Làm lại bài này</button>' +
+        (state.suppSubmitted
+          ? '<button id="btn-toggle-supp-keys" class="btn-secondary" type="button">' + (state.suppShowKeys ? 'Ẩn đáp án' : 'Hiện đáp án') + '</button>'
+          : '') +
+        '</div>' +
+        tsHtml;
+    } else {
+      var done = Boolean(saved.completed);
+      var noteVal = typeof saved.notes === 'string' ? saved.notes : '';
+      bodyHtml =
+        '<div class="supp-notice" role="note">' +
+        '<strong>Chế độ nghe chủ động:</strong> Tệp này chưa có KEY PDF gốc trên đĩa nên web <em>không tự bịa đáp án</em>. Hãy dùng nút <strong>A–B</strong> trên thanh nghe nổi để lặp câu khó, chỉnh tốc độ <code>0.75x–1.25x</code> và ghi chú lại bên dưới.' +
+        '</div>' +
+        '<section class="supp-note-box">' +
+        '<div class="supp-note-head">' +
+        '<label for="supp-note-ta" class="supp-section-title">Ghi chú tự kiểm tra</label>' +
+        '<button id="btn-insert-supp-tpl" class="btn-secondary" type="button">Chèn mẫu ghi chú 2 lần nghe</button>' +
+        '</div>' +
+        '<textarea id="supp-note-ta" class="supp-note-ta" rows="7" placeholder="Ghi từ khóa, con số, bẫy phủ định hoặc câu cần nghe lại...">' + esc(noteVal) + '</textarea>' +
+        '<div class="runner-actions">' +
+        '<button id="btn-toggle-supp-done" class="btn-secondary' + (done ? ' is-done' : '') + '" type="button" aria-pressed="' + done + '">' + (done ? 'Đã luyện xong (bấm để bỏ dấu)' : 'Đánh dấu đã luyện xong') + '</button>' +
+        '<span id="supp-save-hint" class="supp-save-hint">Tự động lưu cục bộ</span>' +
+        '</div>' +
+        '</section>';
+    }
+
+    root.innerHTML =
+      '<div class="runner-top">' +
+      '<button id="btn-back-supp" class="back-btn" type="button">' + backLabel + '</button>' +
+      '<span class="tag">Unit ' + item.unit + ' · ' + badgeLabel + '</span>' +
+      '</div>' +
+      '<div class="runner-header">' +
+      '<h1 class="runner-title">' + esc(item.title) + '</h1>' +
+      '<p class="runner-subtitle">' + esc(item.subtitle) + '</p>' +
+      '</div>' +
+      '<div id="listening-audio-error" class="audio-error"' + (state.audioError ? '' : ' hidden') + '>' +
+      'Không tải được file nghe bổ trợ. Nhóm bài này không nằm trên GitHub Pages — hãy chạy <code>.\\serve.ps1</code> và mở <code>http://127.0.0.1:8080/app/</code>.' +
+      '</div>' +
+      noteHtml +
+      bodyHtml +
+      renderTemplateBoxHtml(false);
+
+    document.getElementById('btn-back-supp').addEventListener('click', function () {
+      state.activeSuppId = null;
+      renderListView();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+
+    if (item.hasKey) {
+      root.querySelectorAll('[data-supp-choice]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          state.suppAnswers[radio.dataset.suppChoice] = radio.value;
+          var grp = radio.closest('.supp-choice-group');
+          if (grp) {
+            grp.querySelectorAll('.mcq-opt').forEach(function (lbl) {
+              var inp = lbl.querySelector('input');
+              lbl.classList.toggle('is-selected', Boolean(inp && inp.checked));
+            });
+          }
+        });
+      });
+
+      root.querySelectorAll('[data-supp-fill]').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          state.suppAnswers[inp.dataset.suppFill] = inp.value;
+        });
+      });
+
+      document.getElementById('btn-submit-supp').addEventListener('click', function () {
+        var sc = gradeSuppItem(item, state.suppAnswers);
+        state.suppSubmitted = true;
+        state.suppShowKeys = true;
+        var prev = state.suppProgress[item.id] || {};
+        state.suppProgress[item.id] = {
+          bestScore: typeof prev.bestScore === 'number' ? Math.max(prev.bestScore, sc.correct) : sc.correct,
+          lastScore: sc.correct,
+          total: sc.total,
+          lastAnswers: Object.assign({}, state.suppAnswers),
+          updatedAt: new Date().toISOString()
+        };
+        saveSuppProgress(state.suppProgress);
+        renderSuppRunnerView();
+        window.TA1App.toast('Đã chấm xong: ' + sc.correct + '/' + sc.total + ' câu đúng', { type: 'ok' });
+      });
+
+      document.getElementById('btn-reset-supp').addEventListener('click', function () {
+        state.suppAnswers = {};
+        state.suppSubmitted = false;
+        renderSuppRunnerView();
+        window.TA1App.toast('Đã xóa nháp ' + item.code, { type: 'info' });
+      });
+
+      var tkBtn = document.getElementById('btn-toggle-supp-keys');
+      if (tkBtn) {
+        tkBtn.addEventListener('click', function () {
+          state.suppShowKeys = !state.suppShowKeys;
+          renderSuppRunnerView();
+        });
+      }
+    } else {
+      var ta = document.getElementById('supp-note-ta');
+      var hint = document.getElementById('supp-save-hint');
+      var persistNote = function () {
+        var prev = state.suppProgress[item.id] || {};
+        prev.notes = ta.value;
+        prev.updatedAt = new Date().toISOString();
+        state.suppProgress[item.id] = prev;
+        saveSuppProgress(state.suppProgress);
+        if (hint) hint.textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      };
+      if (ta) {
+        ta.addEventListener('input', persistNote);
+        ta.addEventListener('blur', persistNote);
+      }
+
+      var tplBtn = document.getElementById('btn-insert-supp-tpl');
+      if (tplBtn && ta) {
+        tplBtn.addEventListener('click', function () {
+          var tpl = getSuppData().activeTemplate || '';
+          ta.value = ta.value.trim() ? (ta.value.trim() + '\n\n' + tpl) : tpl;
+          persistNote();
+          ta.focus();
+          window.TA1App.toast('Đã chèn mẫu ghi chú 2 lần nghe', { type: 'ok' });
+        });
+      }
+
+      var doneBtn = document.getElementById('btn-toggle-supp-done');
+      if (doneBtn) {
+        doneBtn.addEventListener('click', function () {
+          var prev = state.suppProgress[item.id] || {};
+          prev.completed = !prev.completed;
+          prev.updatedAt = new Date().toISOString();
+          state.suppProgress[item.id] = prev;
+          saveSuppProgress(state.suppProgress);
+          renderSuppRunnerView();
+          window.TA1App.toast(prev.completed ? 'Đã đánh dấu luyện xong ' + item.code : 'Đã bỏ đánh dấu ' + item.code, { type: 'info' });
+        });
+      }
+    }
+
+    root.querySelectorAll('[data-u002]').forEach(window.TA1App.bindMagneticButton);
+    root.querySelectorAll('[data-u044]').forEach(window.TA1App.initAccordion);
+    loadAudioSource(item.title, item.audio);
   }
 
   /* ===== Render Test Runner View ===== */
@@ -788,15 +1313,21 @@
   }
 
   function onEnterTab() {
+    if (state.activeSuppId) {
+      var item = getSuppItem(state.activeSuppId);
+      if (item) loadAudioSource(item.title, item.audio);
+      return;
+    }
     if (state.activeTestId) {
       var test = getTest(state.activeTestId);
       if (test) loadPartAudio(test, state.activePart);
     }
   }
 
-  window.TA1Listening = {
+  rootObj.TA1Listening = {
     normalizeAnswer: normalizeAnswer,
     gradeFillAnswer: gradeFillAnswer,
+    gradeSuppItem: gradeSuppItem,
     onLeaveTab: onLeaveTab,
     onEnterTab: onEnterTab
   };
@@ -804,6 +1335,7 @@
   if (typeof document !== 'undefined') {
     function boot() {
       state.progress = loadProgress();
+      state.suppProgress = loadSuppProgress();
       bindAudioDock();
       renderListView();
     }

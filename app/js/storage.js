@@ -10,6 +10,7 @@
   var MANAGED_KEYS = [
     'ta1_theme',
     'ta1_listening_v1',
+    'ta1_listening_supp_v1',
     'ta1_speaking_v1',
     'ta1_vocab_v1',
     'ta1_final_v1'
