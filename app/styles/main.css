@@ -2701,3 +2701,48 @@ body.has-audio-dock .app-main {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Source Separation: Base vs Extra Sets ===== */
+.vg-set-group-title {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-meta);
+  letter-spacing: 0.01em;
+}
+
+.exam-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: var(--bg-bone);
+  border-left: 4px solid var(--accent-blue);
+}
+
+.exam-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.exam-group-label {
+  min-width: 132px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-meta);
+}
+
+.exam-group-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-extra {
+  border: 1px solid var(--accent-blue);
+  color: var(--accent-blue);
+  background: transparent;
+}

@@ -709,6 +709,28 @@
     });
   }
 
+  function renderExamGroupsHtml(exams, activeId, dataAttr, ariaLabel) {
+    var esc = window.TA1App.escapeHtml;
+    var list = exams || [];
+    var base = list.filter(function (ex) { return ex.group === 'base'; });
+    var extra = list.filter(function (ex) { return ex.group !== 'base'; });
+    function btns(arr, offset) {
+      return arr.map(function (ex, i) {
+        return '<button type="button" class="filter-btn" ' + dataAttr + '="' + esc(ex.id) + '" aria-pressed="' + (ex.id === activeId) + '">' + esc(ex.code) + ' · Đề ' + (offset + i + 1) + '</button>';
+      }).join('');
+    }
+    return (
+      '<div class="exam-groups" role="group" aria-label="' + esc(ariaLabel) + '">' +
+      (base.length
+        ? '<div class="exam-group-row"><span class="exam-group-label">Đề ban đầu (' + base.length + '):</span><div class="exam-group-btns">' + btns(base, 0) + '</div></div>'
+        : '') +
+      (extra.length
+        ? '<div class="exam-group-row"><span class="exam-group-label">Đề luyện thêm (' + extra.length + '):</span><div class="exam-group-btns">' + btns(extra, base.length) + '</div></div>'
+        : '') +
+      '</div>'
+    );
+  }
+
   /* ===== TAB 1: #rw-root (Reading & Writing Standalone) ===== */
   function renderRw() {
     var root = document.getElementById('rw-root');
@@ -721,9 +743,8 @@
     var gradedKey = exam.id + '_' + state.rwSubTab;
     var isGraded = Boolean(state.rwGraded[gradedKey]);
 
-    var examButtons = (data.exams || []).map(function (ex) {
-      return '<button type="button" class="filter-btn" data-rw-exam="' + esc(ex.id) + '" aria-pressed="' + (ex.id === exam.id) + '">' + esc(ex.code) + ' · ' + esc(ex.title.replace('Đề Thi Thử Cuối Kỳ ', 'Đề ')) + '</button>';
-    }).join('');
+    var examButtons = renderExamGroupsHtml(data.exams, exam.id, 'data-rw-exam', 'Chọn bộ đề Reading & Writing');
+    var originBadge = '<span class="tag' + (exam.group === 'extra' ? ' tag-extra' : '') + '">' + (exam.group === 'extra' ? 'Đề luyện thêm' : 'Đề ban đầu') + '</span>';
 
     var bodyHtml = '';
     if (state.rwSubTab === 'notices') {
@@ -773,7 +794,8 @@
       '<h1 class="section-title">Reading &amp; Writing</h1>' +
       '<p class="section-deck">6 bộ đề cuối kỳ hoàn chỉnh: luyện lẻ Reading (Part 1, Part 4 có thanh tiến độ đọc, Part 5), Sentence Transformation và Writing 35–45 từ kèm dàn ý 4 bước &amp; checklist tự chấm.</p>' +
       '</div>' +
-      '<div class="filter-row" role="group" aria-label="Chọn bộ đề Reading & Writing">' + examButtons + '</div>' +
+      examButtons +
+      '<p class="mock-exam-desc">' + originBadge + ' <strong>' + esc(exam.title) + '</strong> — ' + esc(exam.subtitle) + '</p>' +
       '<div class="part-tabs" role="tablist" aria-label="Chọn phần luyện">' +
       '<button type="button" class="part-tab" role="tab" data-rw-sub="notices" aria-selected="' + (state.rwSubTab === 'notices') + '">Part 1 · Notices</button>' +
       '<button type="button" class="part-tab" role="tab" data-rw-sub="article" aria-selected="' + (state.rwSubTab === 'article') + '">Part 4 · Article</button>' +
@@ -943,9 +965,8 @@
     var draftKey = 'mock_' + exam.id;
     var graded = Boolean(state.mockResult);
 
-    var examButtons = (data.exams || []).map(function (ex, idx) {
-      return '<button type="button" class="filter-btn" data-mock-exam="' + esc(ex.id) + '" aria-pressed="' + (ex.id === exam.id) + '">' + esc(ex.code) + ' · Đề ' + (idx + 1) + '</button>';
-    }).join('');
+    var examButtons = renderExamGroupsHtml(data.exams, exam.id, 'data-mock-exam', 'Chọn đề thi thử');
+    var mockOriginBadge = '<span class="tag' + (exam.group === 'extra' ? ' tag-extra' : '') + '">' + (exam.group === 'extra' ? 'Đề luyện thêm' : 'Đề ban đầu') + '</span>';
 
     var timePlan = data.mockTimePlan || [];
     var timePlanHtml = timePlan.length
@@ -1034,8 +1055,8 @@
       '<h1 class="section-title">Thi thử Cuối kỳ &amp; Sao lưu JSON</h1>' +
       '<p class="section-deck">Phòng thi mô phỏng trọn vẹn cấu trúc A–B–C của học phần ENGL112, tự chấm điểm 35 câu khách quan &amp; kiểm tra độ dài Writing.</p>' +
       '</div>' +
-      '<div class="filter-row" role="group" aria-label="Chọn đề thi thử">' + examButtons + '</div>' +
-      '<p class="mock-exam-desc"><strong>' + esc(exam.title) + '</strong> — ' + esc(exam.subtitle) + '</p>' +
+      examButtons +
+      '<p class="mock-exam-desc">' + mockOriginBadge + ' <strong>' + esc(exam.title) + '</strong> — ' + esc(exam.subtitle) + '</p>' +
       '<div class="spk-timer-box mock-timer-box">' +
       '<div>' +
       '<div class="spk-section-label" style="margin-bottom:2px">Đồng hồ phòng thi</div>' +

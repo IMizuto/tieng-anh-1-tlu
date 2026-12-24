@@ -1208,8 +1208,23 @@
 
     quizSets: [
       {
+        id: 'set-base',
+        code: 'GỐC',
+        group: 'base',
+        unit: 'all',
+        title: 'Bộ đề nền ban đầu (32 câu · U1–U4)',
+        desc: 'Nguyên vẹn 32 câu gốc Đợt 1 (8 câu/Unit), không trộn câu tạo thêm',
+        questionIds: [
+          'q1-01', 'q1-02', 'q1-03', 'q1-04', 'q1-05', 'q1-06', 'q1-07', 'q1-08',
+          'q2-01', 'q2-02', 'q2-03', 'q2-04', 'q2-05', 'q2-06', 'q2-07', 'q2-08',
+          'q3-01', 'q3-02', 'q3-03', 'q3-04', 'q3-05', 'q3-06', 'q3-07', 'q3-08',
+          'q4-01', 'q4-02', 'q4-03', 'q4-04', 'q4-05', 'q4-06', 'q4-07', 'q4-08'
+        ]
+      },
+      {
         id: 'set-u1',
         code: 'Đ1',
+        group: 'extra',
         unit: 1,
         title: 'Đề Unit 1 · All about me',
         desc: '20 câu trọng tâm Thì HT, V-ing, Liên từ & Trường học',
@@ -1221,6 +1236,7 @@
       {
         id: 'set-u2',
         code: 'Đ2',
+        group: 'extra',
         unit: 2,
         title: 'Đề Unit 2 · Winning & losing',
         desc: '20 câu Quá khứ đơn/TD, Phrasal verbs in & Thể thao',
@@ -1232,6 +1248,7 @@
       {
         id: 'set-u3',
         code: 'Đ3',
+        group: 'extra',
         unit: 3,
         title: "Đề Unit 3 · Let's shop!",
         desc: '20 câu Trật tự tính từ, So sánh, MĐQH & Mua sắm',
@@ -1243,6 +1260,7 @@
       {
         id: 'set-u4',
         code: 'Đ4',
+        group: 'extra',
         unit: 4,
         title: 'Đề Unit 4 · Relax!',
         desc: '20 câu HTHT vs QKĐ, Cấu tạo từ & Cảm xúc -ed/-ing',
@@ -1254,6 +1272,7 @@
       {
         id: 'set-mix-1',
         code: 'T1',
+        group: 'extra',
         unit: 'all',
         title: 'Đề trộn Tổng hợp 1 (U1–U4)',
         desc: '20 câu phân bổ đều 4 Unit chuẩn đề thi ENGL112',
@@ -1267,6 +1286,7 @@
       {
         id: 'set-mix-2',
         code: 'T2',
+        group: 'extra',
         unit: 'all',
         title: 'Đề trộn Tổng hợp 2 (Bẫy hay sai U1–U4)',
         desc: '20 câu tập trung các bẫy dễ mất điểm ở cả 4 Unit',
@@ -1279,6 +1299,12 @@
       }
     ]
   };
+
+  /* Gắn cờ nguồn gốc: 32 câu gốc Đợt 1 (q*-01..08) vs 68 câu tạo thêm Đợt 2 (q*-09..25) */
+  DATA.quizzes.forEach(function (q) {
+    var num = parseInt(String(q.id).split('-')[1], 10);
+    q.origin = num <= 8 ? 'base' : 'extra';
+  });
 
   var root = typeof window !== 'undefined' ? window : globalThis;
   root.TA1_VOCAB_GRAMMAR_DATA = DATA;

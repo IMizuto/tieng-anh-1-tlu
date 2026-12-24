@@ -131,6 +131,7 @@
       {
         id: 'exam-1',
         code: 'DE01',
+        group: 'base',
         title: 'Đề Thi Thử Cuối Kỳ 01',
         subtitle: 'Unit 1–4 tổng hợp · PET Reading + Email 35–45 từ',
         defaultMinutes: 50,
@@ -355,6 +356,7 @@
       {
         id: 'exam-2',
         code: 'DE02',
+        group: 'base',
         title: 'Đề Thi Thử Cuối Kỳ 02',
         subtitle: 'Unit 1–4 nâng cao · PET Reading + Postcard 35–45 từ',
         defaultMinutes: 55,
@@ -581,6 +583,7 @@
       {
         id: 'exam-3',
         code: 'DE03',
+        group: 'extra',
         title: 'Đề Thi Thử Cuối Kỳ 03',
         subtitle: 'Unit 1–2 trọng tâm · Trường học & Thể thao + Note 35–45 từ',
         defaultMinutes: 50,
@@ -807,6 +810,7 @@
       {
         id: 'exam-4',
         code: 'DE04',
+        group: 'extra',
         title: 'Đề Thi Thử Cuối Kỳ 04',
         subtitle: 'Unit 3 trọng tâm · Thời trang & Mua sắm + Email 35–45 từ',
         defaultMinutes: 50,
@@ -1033,6 +1037,7 @@
       {
         id: 'exam-5',
         code: 'DE05',
+        group: 'extra',
         title: 'Đề Thi Thử Cuối Kỳ 05',
         subtitle: 'Unit 4 trọng tâm · Giải trí, Âm nhạc & Thư giãn + Note 35–45 từ',
         defaultMinutes: 55,
@@ -1259,6 +1264,7 @@
       {
         id: 'exam-6',
         code: 'DE06',
+        group: 'extra',
         title: 'Đề Thi Thử Cuối Kỳ 06',
         subtitle: 'Tổng ôn bẫy hay sai U1–U4 · Đề chuẩn cuối kỳ + Postcard 35–45 từ',
         defaultMinutes: 55,

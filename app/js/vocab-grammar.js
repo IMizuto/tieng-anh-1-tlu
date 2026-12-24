@@ -239,8 +239,8 @@
     cardIndex: 0,
     cardFlipped: false,
     // Quiz state
-    quizScope: 'sets', // 'sets' | 'all' | 'wrong'
-    activeSetId: 'set-u1',
+    quizScope: 'sets', // 'sets' | 'extra' | 'all' | 'wrong'
+    activeSetId: 'set-base',
     quizAnswers: {},
     quizResult: null,
     store: { masteredCards: {}, wrongQuizIds: [], quizBest: {}, srsCards: {}, quizSrs: {} }
@@ -856,6 +856,7 @@
     var srs = getSrs();
 
     var allQs = filtered.quizzes;
+    var extraQs = allQs.filter(function (q) { return q.origin === 'extra'; });
     var wrongQs = allQs.filter(function (q) { return Boolean(wrongMap[q.id]); });
     if (srs && wrongQs.length > 1) {
       wrongQs = srs.sortCardsByPriority(wrongQs, state.store.quizSrs, Date.now());
@@ -868,31 +869,41 @@
 
     var activeQs = state.quizScope === 'wrong'
       ? wrongQs
-      : (state.quizScope === 'sets' ? setQs : allQs);
+      : (state.quizScope === 'extra' ? extraQs : (state.quizScope === 'sets' ? setQs : allQs));
+
+    function renderSetCard(s) {
+      var isSel = activeSet && activeSet.id === s.id;
+      var best = state.store.quizBest['set:' + s.id];
+      var bestTxt = best ? (best.correct + '/' + best.total) : 'Chưa làm';
+      return (
+        '<button type="button" class="vg-set-btn' + (isSel ? ' is-active' : '') + '" data-vg-set="' + esc(s.id) + '" aria-pressed="' + String(isSel) + '">' +
+        '<div class="vg-set-head"><span class="tag' + (s.group === 'extra' ? ' tag-extra' : '') + '">' + esc(s.code) + '</span><span class="score-pill' + (best ? ' is-done' : '') + '">' + esc(bestTxt) + '</span></div>' +
+        '<strong class="vg-set-title">' + esc(s.title) + '</strong>' +
+        '<span class="vg-set-desc">' + esc(s.desc) + '</span>' +
+        '</button>'
+      );
+    }
 
     var setsGridHtml = '';
     if (state.quizScope === 'sets' && quizSets.length) {
+      var baseSets = quizSets.filter(function (s) { return s.group === 'base'; });
+      var extraSets = quizSets.filter(function (s) { return s.group !== 'base'; });
       setsGridHtml =
-        '<div class="vg-set-grid" role="group" aria-label="Chọn 1 trong 6 bộ đề luyện tập">' +
-        quizSets.map(function (s) {
-          var isSel = activeSet && activeSet.id === s.id;
-          var best = state.store.quizBest['set:' + s.id];
-          var bestTxt = best ? (best.correct + '/' + best.total) : 'Chưa làm';
-          return (
-            '<button type="button" class="vg-set-btn' + (isSel ? ' is-active' : '') + '" data-vg-set="' + esc(s.id) + '" aria-pressed="' + String(isSel) + '">' +
-            '<div class="vg-set-head"><span class="tag">' + esc(s.code) + '</span><span class="score-pill' + (best ? ' is-done' : '') + '">' + esc(bestTxt) + '</span></div>' +
-            '<strong class="vg-set-title">' + esc(s.title) + '</strong>' +
-            '<span class="vg-set-desc">' + esc(s.desc) + '</span>' +
-            '</button>'
-          );
-        }).join('') +
-        '</div>';
+        (baseSets.length
+          ? '<p class="vg-set-group-title">I. Bộ đề nền ban đầu (Đợt 1)</p>' +
+            '<div class="vg-set-grid" role="group" aria-label="Bộ đề nền ban đầu">' + baseSets.map(renderSetCard).join('') + '</div>'
+          : '') +
+        (extraSets.length
+          ? '<p class="vg-set-group-title">II. Bộ đề luyện thêm mở rộng (Đợt 2 · ' + extraSets.length + ' bộ)</p>' +
+            '<div class="vg-set-grid" role="group" aria-label="Bộ đề luyện thêm mở rộng">' + extraSets.map(renderSetCard).join('') + '</div>'
+          : '');
     }
 
     var scopeBar =
       '<div class="vg-quiz-bar">' +
       '<div class="filter-row" role="group" aria-label="Chọn bộ câu hỏi" style="margin-bottom:0">' +
-      '<button type="button" class="filter-btn" data-vg-qscope="sets" aria-pressed="' + (state.quizScope === 'sets') + '">6 Bộ đề (' + quizSets.length + ')</button>' +
+      '<button type="button" class="filter-btn" data-vg-qscope="sets" aria-pressed="' + (state.quizScope === 'sets') + '">Bộ đề (' + quizSets.length + ')</button>' +
+      '<button type="button" class="filter-btn" data-vg-qscope="extra" aria-pressed="' + (state.quizScope === 'extra') + '">Chỉ câu tạo thêm (' + extraQs.length + ')</button>' +
       '<button type="button" class="filter-btn" data-vg-qscope="wrong" aria-pressed="' + (state.quizScope === 'wrong') + '">Câu sai / SRS (' + wrongQs.length + ')</button>' +
       '<button type="button" class="filter-btn" data-vg-qscope="all" aria-pressed="' + (state.quizScope === 'all') + '">Tất cả câu (' + allQs.length + ')</button>' +
       '</div>' +
@@ -906,7 +917,7 @@
           ? 'Bạn không có câu nào làm sai trong phạm vi đang lọc. Tiếp tục phát huy!'
           : 'Không tìm thấy câu hỏi nào khớp với từ khóa hiện tại.') + '</p>' +
         (state.quizScope === 'wrong'
-          ? '<button id="vg-q-back-all" type="button" class="btn-secondary">Quay về 6 Bộ đề</button>'
+          ? '<button id="vg-q-back-all" type="button" class="btn-secondary">Quay về Bộ đề</button>'
           : '') +
         '</div>';
       bindQuizScope(container);
@@ -965,6 +976,7 @@
         '<div class="vg-q-head">' +
         '<span class="q-label-num">Câu ' + (i + 1) + '</span>' +
         '<span class="tag">U' + q.unit + ' · ' + esc(q.topicRef) + ' · ' + (q.category === 'grammar' ? 'Grammar' : 'Vocab') + '</span>' +
+        '<span class="tag' + (q.origin === 'extra' ? ' tag-extra' : '') + '">' + (q.origin === 'extra' ? 'Luyện thêm' : 'Nền') + '</span>' +
         (wasWrong && !res ? '<span class="score-pill vg-pill-wrong">Từng sai</span>' : '') +
         '</div>' +
         '<p class="vg-q-prompt">' + esc(q.prompt) + '</p>' +
