@@ -78,6 +78,9 @@
       } else if (matched === 'listening' && window.TA1Listening && typeof window.TA1Listening.onEnterTab === 'function') {
         window.TA1Listening.onEnterTab();
       }
+      if (matched !== 'speaking' && window.TA1Speaking && typeof window.TA1Speaking.onLeaveTab === 'function') {
+        window.TA1Speaking.onLeaveTab();
+      }
       if (location.hash !== '#' + matched) {
         try { history.replaceState(null, '', '#' + matched); } catch (e) { /* ignore */ }
       }

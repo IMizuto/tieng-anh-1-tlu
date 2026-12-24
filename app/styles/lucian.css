@@ -540,3 +540,251 @@
     display: none;
   }
 }
+
+/* ===== #028 Auto-growing Script Box (adapted for Noon Underscore) ===== */
+.u028 {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.u028-box {
+  position: relative;
+  padding: 14px 14px 12px;
+  border-radius: var(--radius-level);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-card);
+  transition: border-color 0.2s var(--ux-ease), box-shadow 0.2s var(--ux-ease);
+}
+
+.u028-box:focus-within {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.u028-ta {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  max-height: 360px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-ink);
+  overflow-y: hidden;
+}
+
+.u028-ta::placeholder {
+  color: var(--text-faint);
+}
+
+.u028-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dotted var(--border-rule);
+}
+
+.u028-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.u028-ring {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.u028-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.u028-ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.u028-ring .bg {
+  stroke: var(--border-hairline);
+}
+
+.u028-ring .fg {
+  stroke: var(--accent-blue);
+  stroke-linecap: round;
+  stroke-dasharray: 75.4;
+  stroke-dashoffset: calc(75.4 * (1 - var(--p, 0)));
+  transition: stroke-dashoffset 0.28s var(--ux-ease), stroke 0.28s var(--ux-ease);
+}
+
+.u028.is-goal .u028-ring .fg {
+  stroke: var(--status-up);
+}
+
+.u028-count {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.u028.is-goal .u028-count {
+  color: var(--status-up);
+}
+
+.u028-send {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--text-ink);
+  color: var(--bg-canvas);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--ux-ease), transform 0.2s var(--ux-spring);
+}
+
+.u028-send:hover {
+  background: var(--accent-blue);
+  color: var(--accent-ink);
+}
+
+.u028-send:active {
+  transform: scale(0.96);
+}
+
+/* ===== #084 Voice-reactive Dot Loader (adapted for Noon Underscore) ===== */
+.u084 {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-level);
+  background: var(--bg-surface);
+  text-align: center;
+}
+
+.u084-lab {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-meta);
+}
+
+.u084[data-s="listen"] .u084-lab {
+  color: var(--status-down);
+}
+
+.u084[data-s="ready"] .u084-lab {
+  color: var(--status-up);
+}
+
+.u084-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 60px;
+}
+
+.u084-dots i {
+  display: block;
+  width: 14px;
+  height: calc(14px + var(--h, 0) * 44px);
+  border-radius: 999px;
+  background: var(--text-ink);
+  opacity: 0.32;
+  transition: height 0.1s linear, background-color 0.2s var(--ux-ease), opacity 0.2s var(--ux-ease);
+}
+
+.u084[data-s="listen"] .u084-dots i {
+  background: var(--status-down);
+  opacity: 1;
+}
+
+.u084[data-s="listen"] .u084-dots i:nth-child(even) {
+  background: var(--accent-blue);
+}
+
+.u084[data-s="ready"] .u084-dots i {
+  background: var(--status-up);
+  opacity: 0.85;
+}
+
+.u084-mic {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--text-ink);
+  color: var(--bg-canvas);
+  transition: background-color 0.2s var(--ux-ease), transform 0.25s var(--ux-spring);
+}
+
+.u084-mic:hover {
+  background: var(--accent-blue);
+  color: var(--accent-ink);
+}
+
+.u084-mic svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u084[data-s="listen"] .u084-mic {
+  background: var(--status-down);
+  color: #FFFFFF;
+  transform: scale(1.06);
+}
+
+.u084-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-meta);
+}
+
+.u084-err {
+  margin: 0;
+  padding: 8px 12px;
+  width: 100%;
+  background: var(--bg-bone);
+  border-left: 3px solid var(--status-down);
+  font-size: 13px;
+  text-align: left;
+  color: var(--text-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u084-dots i {
+    transition: none;
+  }
+}
