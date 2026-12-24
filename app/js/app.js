@@ -81,6 +81,9 @@
       if (matched !== 'speaking' && window.TA1Speaking && typeof window.TA1Speaking.onLeaveTab === 'function') {
         window.TA1Speaking.onLeaveTab();
       }
+      if (matched !== 'vocab' && window.TA1VocabGrammar && typeof window.TA1VocabGrammar.onLeaveTab === 'function') {
+        window.TA1VocabGrammar.onLeaveTab();
+      }
       if (location.hash !== '#' + matched) {
         try { history.replaceState(null, '', '#' + matched); } catch (e) { /* ignore */ }
       }
