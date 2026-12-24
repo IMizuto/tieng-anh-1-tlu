@@ -84,6 +84,9 @@
       if (matched !== 'vocab' && window.TA1VocabGrammar && typeof window.TA1VocabGrammar.onLeaveTab === 'function') {
         window.TA1VocabGrammar.onLeaveTab();
       }
+      if (matched !== 'mock' && window.TA1Final && typeof window.TA1Final.onLeaveTab === 'function') {
+        window.TA1Final.onLeaveTab();
+      }
       if (location.hash !== '#' + matched) {
         try { history.replaceState(null, '', '#' + matched); } catch (e) { /* ignore */ }
       }

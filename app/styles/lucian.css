@@ -788,3 +788,457 @@
     transition: none;
   }
 }
+
+/* ===== #014 To-do Checklist (adapted for Noon Underscore) ===== */
+.u014 {
+  position: relative;
+  width: 100%;
+  padding: 18px 18px 10px;
+  border-radius: var(--radius-level);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.u014-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.u014-head b {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-ink);
+}
+
+.u014-sub {
+  position: relative;
+  display: block;
+  height: 19px;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-meta);
+}
+
+.u014-sub span {
+  display: block;
+  line-height: 19px;
+  transition: transform 0.45s var(--ux-spring), opacity 0.25s var(--ux-ease);
+}
+
+.u014-sub span + span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(100%);
+  opacity: 0;
+  color: var(--status-up);
+  font-weight: 700;
+}
+
+.u014.is-all .u014-sub span:first-child {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.u014.is-all .u014-sub span + span {
+  transform: none;
+  opacity: 1;
+}
+
+.u014-ring {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+
+.u014-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.u014-ring circle {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.u014-ring .bg {
+  stroke: var(--ux-surface-3);
+}
+
+.u014-ring .fg {
+  stroke: var(--accent-blue);
+  stroke-dasharray: 125.7;
+  stroke-dashoffset: calc(125.7 * (1 - var(--p, 0)));
+  transition: stroke-dashoffset 0.55s var(--ux-spring), stroke 0.35s var(--ux-ease);
+}
+
+.u014.is-all .u014-ring .fg {
+  stroke: var(--status-up);
+}
+
+.u014-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-ink);
+  transition: opacity 0.25s, transform 0.45s var(--ux-spring);
+}
+
+.u014-done {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--status-up);
+  color: #FFFFFF;
+  transform: scale(0);
+  transition: transform 0.45s var(--ux-spring);
+}
+
+.u014-done svg {
+  width: 15px;
+  height: 15px;
+  transform: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u014.is-all .u014-num {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.u014.is-all .u014-done {
+  transform: none;
+}
+
+.u014-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u014-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 2px;
+  cursor: pointer;
+  user-select: none;
+  border-top: 1.5px dotted var(--border-rule);
+}
+
+.u014-in {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.u014-box {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--border-card);
+  transition: box-shadow 0.2s var(--ux-ease), transform 0.35s var(--ux-spring);
+}
+
+.u014-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  transform: scale(0);
+  transition: transform 0.35s var(--ux-spring);
+}
+
+.u014-box svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u014-box path {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  transition: stroke-dashoffset 0.3s var(--ux-ease);
+}
+
+.u014-row:hover .u014-box {
+  box-shadow: inset 0 0 0 2px var(--accent-blue);
+}
+
+.u014-in:focus-visible + .u014-box {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 3px;
+}
+
+.u014-in:checked + .u014-box {
+  box-shadow: none;
+}
+
+.u014-in:checked + .u014-box::before {
+  transform: scale(1);
+}
+
+.u014-in:checked + .u014-box path {
+  stroke-dashoffset: 0;
+}
+
+.u014-t {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-body);
+  transition: color 0.3s var(--ux-ease);
+}
+
+.u014-in:checked ~ .u014-t {
+  color: var(--text-meta);
+  text-decoration: line-through;
+}
+
+.u014-tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-tag);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--bg-bone);
+  color: var(--text-meta);
+}
+
+.u014-in:checked ~ .u014-tag {
+  opacity: 0.55;
+}
+
+/* ===== #058 Reading-progress Article Card (adapted for Noon Underscore) ===== */
+.u058 {
+  position: relative;
+  width: 100%;
+  max-height: 460px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-level);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.u058-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 4px;
+  width: 100%;
+  background: var(--accent-blue);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  z-index: 2;
+}
+
+.u058-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 10px;
+}
+
+.u058-head div {
+  flex: 1;
+  min-width: 0;
+}
+
+.u058-head small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-meta);
+}
+
+.u058-head b {
+  display: block;
+  margin-top: 2px;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-ink);
+  overflow-wrap: break-word;
+}
+
+.u058-ring {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+
+.u058-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.u058-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.u058-ring .t {
+  stroke: var(--ux-surface-3);
+}
+
+.u058-ring .p {
+  stroke: var(--accent-blue);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--p, 0) * 100);
+  transition: stroke 0.3s;
+}
+
+.u058-ring span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-ink);
+}
+
+.u058-ring i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--status-up);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.25s, transform 0.35s var(--ux-spring);
+}
+
+.u058-ring i svg {
+  width: 20px;
+  height: 20px;
+  transform: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u058.is-done .u058-ring .p {
+  stroke: var(--status-up);
+}
+
+.u058.is-done .u058-ring span {
+  opacity: 0;
+}
+
+.u058.is-done .u058-ring i {
+  opacity: 1;
+  transform: none;
+}
+
+.u058-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 14px 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.u058-toc button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-pill);
+  background: var(--bg-bone);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-meta);
+  transition: background-color 0.2s var(--ux-ease), color 0.2s var(--ux-ease), border-color 0.2s var(--ux-ease);
+}
+
+.u058-toc button[aria-current="true"] {
+  background: var(--text-ink);
+  border-color: var(--text-ink);
+  color: var(--bg-canvas);
+}
+
+.u058-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 18px 18px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.u058-body h4 {
+  margin: 16px 0 6px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text-ink);
+}
+
+.u058-body h4:first-child {
+  margin-top: 4px;
+}
+
+.u058-body p {
+  margin: 0 0 10px;
+  max-width: 72ch;
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--text-body);
+}
+
+.u058-end {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: var(--underscore-h) solid var(--status-up);
+  background: var(--bg-bone);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--status-up);
+}
